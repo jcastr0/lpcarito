@@ -12,7 +12,7 @@ export const encuestaV2 = {
     marca: "Emprendiendo Juntas",
     logo: { color: "/lp/logo-ej.svg", blanco: "/lp/logo-ej-blanco.svg" },
     lema: "Emprendiendo y aprendiendo, juntas.",
-    duracion: "Toma unos 5 minutos",
+    duracion: "unos 5 minutos",
     titulo: "Validación de la propuesta de valor de Emprendiendo Juntas",
     institucional: {
       razonSocial: "[Nombre o razón social del responsable]",
@@ -25,7 +25,7 @@ export const encuestaV2 = {
     },
     intro: [
       "Hola, soy {firmante}, {cargo}. Gracias por tomarte unos minutos para responder esta encuesta. Queremos fortalecer nuestros servicios de formación y acompañamiento para brindarte la mejor experiencia y generar un mayor impacto en el ecosistema emprendedor.",
-      "Primero te pediremos tus datos de contacto y luego encontrarás nuestra propuesta de valor. Te invito a leerla y a responder con sinceridad, desde tu experiencia; si puedes, cuéntanos ejemplos. Tus aportes nos ayudarán a decidir qué conservar, qué ajustar y qué incorporar para servirte mejor.",
+      "Primero te pediremos tus datos de contacto y luego tu opinión sobre nuestra propuesta de valor. Responde con sinceridad, desde tu experiencia: tus aportes nos ayudarán a decidir qué conservar, qué ajustar y qué incorporar para servirte mejor.",
     ],
     propuesta:
       "Emprendiendo Juntas diseña soluciones formativas institucionales para organizaciones públicas, privadas y gremiales que buscan fortalecer las capacidades empresariales, comunicativas y digitales de sus colaboradores, afiliados o beneficiarios, mediante programas prácticos, contextualizados y con acompañamiento cercano, que convierten el aprendizaje en herramientas aplicables, autonomía y avances verificables.",
@@ -35,7 +35,7 @@ export const encuestaV2 = {
     privacidad: {
       texto:
         "De acuerdo con la Ley 1581 de 2012 de protección de datos personales, {razonSocial}, con NIT {nit}, tratará tus respuestas y tus datos de contacto para mejorar la propuesta de valor de Emprendiendo Juntas y hacer seguimiento a esta encuesta y, solo si marcas la casilla de novedades, para enviarte información sobre programas, servicios y eventos. Puedes conocer, actualizar y rectificar tus datos, solicitar prueba de tu autorización y pedir su revocación o la supresión de tus datos cuando proceda. Para ejercer estos derechos, comunícate con {correo} y {telefono}.{politica} Si citamos alguna respuesta, lo haremos sin datos que identifiquen a quien la escribió.",
-      consentimiento: "He leído y acepto la Política de tratamiento de datos personales de {razonSocial} y autorizo de manera previa, expresa e informada el tratamiento de mis respuestas y mis datos de contacto para esta encuesta y su seguimiento, conforme a la Ley 1581 de 2012.",
+      consentimiento: "Acepto la Política de tratamiento de datos personales y autorizo, conforme a la Ley 1581 de 2012, el tratamiento de mis respuestas y datos de contacto para esta encuesta y su seguimiento.",
       consentimientoInfo: "Quiero recibir novedades sobre los programas, servicios y eventos de Emprendiendo Juntas.",
     },
     secciones: [

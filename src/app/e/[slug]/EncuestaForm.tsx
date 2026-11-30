@@ -43,6 +43,8 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
   const [r, setR] = useState<Respuestas>({});
   const [autoriza, setAutoriza] = useState(false);
   const [autorizaInfo, setAutorizaInfo] = useState(false);
+  const [alertaAceptar, setAlertaAceptar] = useState(false);
+  const bloqueAceptar = useRef<HTMLElement>(null);
   const [fuePrueba, setFuePrueba] = useState(false);
   const [inicio, setInicio] = useState(0);
   const [errores, setErrores] = useState<Record<string, string>>({});
@@ -130,7 +132,12 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
   };
 
   const empezar = () => {
-    if (pideAceptacion && !autoriza) return;
+    if (pideAceptacion && !autoriza) {
+      // Lleva a la persona a la casilla que falta y la resalta.
+      setAlertaAceptar(true);
+      bloqueAceptar.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     // Restaurar avance guardado en este navegador (si lo hay).
     const s = leer(clave);
     if (s?.r) {
@@ -173,20 +180,17 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
             {contenido.institucional?.nit && <p className="mt-3 text-xs tracking-wide text-beige-dark/60">NIT {contenido.institucional.nit}</p>}
             <h1 className="mt-5 font-heading text-[1.85rem] leading-[1.15] sm:text-4xl lg:text-5xl xl:text-[3.4rem] lg:leading-[1.08]">{contenido.titulo}</h1>
             {contenido.subtitulo && <p className="mt-4 text-[0.95rem] leading-relaxed text-beige-dark/90 lg:mt-6 lg:text-lg">{contenido.subtitulo}</p>}
-            {contenido.intro && (
-              <p className="mt-6 flex items-center gap-2 text-sm text-beige-dark/80">
-                <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                {preguntas.some((p) => p.tipo === "contacto") ? "Tus datos de contacto y " : ""}
-                {preguntas.filter((p) => p.tipo !== "contacto").length} preguntas sobre nuestra propuesta
-              </p>
-            )}
-            {contenido.duracion && (
-              <p className="mt-6 flex items-center gap-2 text-sm text-beige-dark/80">
-                <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 text-gold-light" fill="none" stroke="currentColor" strokeWidth="2">
+            {(contenido.intro || contenido.duracion) && (
+              <p className="mt-6 flex items-center gap-2 text-sm text-beige-dark/80 lg:text-base">
+                <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 flex-none text-gold-light" fill="none" stroke="currentColor" strokeWidth="2">
                   <circle cx="12" cy="12" r="9" />
                   <path d="M12 7v5l3 2" strokeLinecap="round" />
                 </svg>
-                {contenido.duracion}
+                <span>
+                  {preguntas.some((p) => p.tipo === "contacto") ? "Tus datos y " : ""}
+                  {preguntas.filter((p) => p.tipo !== "contacto").length} preguntas
+                  {contenido.duracion ? ` · ${contenido.duracion}` : ""}
+                </span>
               </p>
             )}
           </div>
@@ -215,45 +219,66 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
               <p className="pt-2 text-center font-heading text-lg italic text-sage-dark lg:text-left lg:text-xl">“{contenido.promesa}”</p>
             )}
             {pideAceptacion && (
-              <section className="space-y-3 pt-2" aria-label="Autorización de tratamiento de datos">
-                <details className="group rounded-xl border border-beige-dark bg-white/70 p-4 text-sm leading-relaxed text-carbon-light">
-                  <summary className="cursor-pointer font-semibold text-carbon marker:text-sage">Aviso de privacidad (Ley 1581 de 2012)</summary>
-                  <p className="mt-2">{contenido.privacidad.texto}</p>
+              <section
+                ref={bloqueAceptar}
+                className="scroll-mt-6 rounded-2xl border border-beige-dark bg-white p-5 shadow-sm lg:p-6"
+                aria-labelledby="antes-de-comenzar"
+              >
+                <h2 id="antes-de-comenzar" className="font-heading text-xl text-carbon">
+                  Antes de comenzar
+                </h2>
+                <p className="mt-1 text-sm leading-relaxed text-carbon-light">
+                  Protegemos tus datos según la Ley 1581 de 2012. Responsable: {contenido.institucional?.razonSocial}.
+                </p>
+                <details className="mt-3 text-sm leading-relaxed text-carbon-light">
+                  <summary className="cursor-pointer font-medium text-sage-dark">Ver aviso de privacidad</summary>
+                  <p className="mt-2 rounded-xl bg-beige p-3">{contenido.privacidad.texto}</p>
                 </details>
-                <Casilla activo={autoriza} onChange={setAutoriza} texto={contenido.privacidad.consentimiento} />
-                {contenido.privacidad.consentimientoInfo && (
-                  <Casilla activo={autorizaInfo} onChange={setAutorizaInfo} texto={contenido.privacidad.consentimientoInfo} />
-                )}
-                {politicaUrl && (
-                  <a
-                    href={politicaUrl}
-                    target="_blank"
-                    rel="noopener"
-                    className="inline-block text-sm font-medium text-sage-dark underline decoration-sage/50 underline-offset-2"
-                  >
-                    Leer la Política de tratamiento de datos personales ↗
-                  </a>
+                <div className="mt-4 space-y-3">
+                  <Casilla
+                    activo={autoriza}
+                    onChange={(v) => {
+                      setAutoriza(v);
+                      if (v) setAlertaAceptar(false);
+                    }}
+                    texto={contenido.privacidad.consentimiento}
+                    insignia="Obligatoria"
+                    alerta={alertaAceptar}
+                    enlace={politicaUrl ? { frase: "Política de tratamiento de datos personales", href: politicaUrl } : undefined}
+                  />
+                  {contenido.privacidad.consentimientoInfo && (
+                    <Casilla activo={autorizaInfo} onChange={setAutorizaInfo} texto={contenido.privacidad.consentimientoInfo} insignia="Opcional" />
+                  )}
+                </div>
+                {alertaAceptar && !autoriza && (
+                  <p role="alert" className="mt-3 text-sm font-medium text-[#8F3A30]">
+                    Marca la casilla obligatoria para comenzar la encuesta.
+                  </p>
                 )}
               </section>
             )}
             <div className="hidden pt-4 lg:block">
-              <button onClick={empezar} disabled={pideAceptacion && !autoriza} className="btn-primario w-full !min-h-14 text-lg disabled:cursor-not-allowed disabled:opacity-45">
+              <button
+                onClick={empezar}
+                aria-disabled={pideAceptacion && !autoriza}
+                className={`btn-primario w-full !min-h-14 text-lg ${pideAceptacion && !autoriza ? "opacity-45" : ""}`}
+              >
                 Responder encuesta
                 <Flecha />
               </button>
-              <p className="mt-3 text-center text-sm text-carbon-light">
-                {pideAceptacion && !autoriza
-                  ? "Marca la autorización para comenzar"
-                  : `${secciones.length} pasos · Tus respuestas se guardan si recargas la página`}
-              </p>
+              <p className="mt-3 text-center text-sm text-carbon-light">Tus respuestas se guardan si recargas la página</p>
             </div>
           </div>
         </div>
 
         <BarraInferior className="lg:hidden">
-          <button onClick={empezar} disabled={pideAceptacion && !autoriza} className="btn-primario w-full disabled:cursor-not-allowed disabled:opacity-45">
-            {pideAceptacion && !autoriza ? "Marca la autorización para comenzar" : "Responder encuesta"}
-            {!(pideAceptacion && !autoriza) && <Flecha />}
+          <button
+            onClick={empezar}
+            aria-disabled={pideAceptacion && !autoriza}
+            className={`btn-primario w-full ${pideAceptacion && !autoriza ? "opacity-45" : ""}`}
+          >
+            Responder encuesta
+            <Flecha />
           </button>
         </BarraInferior>
       </main>
@@ -509,9 +534,25 @@ type CampoProps = {
   politicaUrl?: string;
 };
 
-function Casilla({ activo, onChange, texto }: { activo: boolean; onChange: (v: boolean) => void; texto: string }) {
+function Casilla({
+  activo,
+  onChange,
+  texto,
+  insignia,
+  alerta,
+  enlace,
+}: {
+  activo: boolean;
+  onChange: (v: boolean) => void;
+  texto: string;
+  insignia?: string;
+  alerta?: boolean;
+  /** Convierte en enlace la primera aparición de `frase` dentro del texto. */
+  enlace?: { frase: string; href: string };
+}) {
+  const i = enlace ? texto.indexOf(enlace.frase) : -1;
   return (
-    <label className={`opcion items-start ${activo ? "opcion-activa" : ""}`}>
+    <label className={`opcion items-start ${activo ? "opcion-activa" : ""} ${alerta && !activo ? "!border-gold ring-2 ring-gold/40" : ""}`}>
       <input type="checkbox" checked={activo} onChange={(e) => onChange(e.target.checked)} className="sr-only" />
       <span className={`check mt-0.5 ${activo ? "check-activo" : ""}`} aria-hidden>
         {activo && (
@@ -520,7 +561,30 @@ function Casilla({ activo, onChange, texto }: { activo: boolean; onChange: (v: b
           </svg>
         )}
       </span>
-      <span className="flex-1 text-sm">{texto}</span>
+      <span className="flex-1 text-sm">
+        {insignia && (
+          <span className={`mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] ${insignia === "Obligatoria" ? "text-gold-dark" : "text-carbon-light/70"}`}>
+            {insignia}
+          </span>
+        )}
+        {enlace && i >= 0 ? (
+          <>
+            {texto.slice(0, i)}
+            <a
+              href={enlace.href}
+              target="_blank"
+              rel="noopener"
+              onClick={(e) => e.stopPropagation()}
+              className="font-medium text-sage-dark underline decoration-sage/60 underline-offset-2"
+            >
+              {enlace.frase}
+            </a>
+            {texto.slice(i + enlace.frase.length)}
+          </>
+        ) : (
+          texto
+        )}
+      </span>
     </label>
   );
 }
