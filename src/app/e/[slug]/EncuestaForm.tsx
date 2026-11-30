@@ -212,6 +212,19 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
               <p className="mt-3 text-center text-sm text-carbon-light">
                 {secciones.length} pasos · Tus respuestas se guardan si recargas la página
               </p>
+              {contenido.institucional && (
+                <p className="mt-2 text-center text-xs text-carbon-light">
+                  Protegemos tus datos según la Ley 1581 de 2012 ·{" "}
+                  <a
+                    href={contenido.institucional.politica || "/politica-de-datos"}
+                    target="_blank"
+                    rel="noopener"
+                    className="text-sage-dark underline decoration-sage/50 underline-offset-2"
+                  >
+                    Política de tratamiento de datos
+                  </a>
+                </p>
+              )}
             </div>
           </div>
         </div>
