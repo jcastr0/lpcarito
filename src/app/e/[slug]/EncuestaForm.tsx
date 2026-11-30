@@ -152,10 +152,15 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
           <div aria-hidden className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-sage/40 blur-3xl lg:h-[28rem] lg:w-[28rem]" />
           <div aria-hidden className="absolute -bottom-28 -left-20 h-56 w-56 rounded-full bg-gold/25 blur-3xl lg:h-96 lg:w-96" />
           <div className="relative mx-auto max-w-xl px-5 pt-10 pb-12 sm:pt-16 lg:max-w-2xl lg:px-16 xl:px-20 animate-fade-in-up">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium tracking-wide text-gold-light">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-              {contenido.marca}
-            </p>
+            {contenido.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={contenido.logo.blanco} alt={contenido.marca} className="h-24 w-auto sm:h-28 lg:h-32" />
+            ) : (
+              <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium tracking-wide text-gold-light">
+                <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                {contenido.marca}
+              </p>
+            )}
             {contenido.institucional?.nit && <p className="mt-3 text-xs tracking-wide text-beige-dark/60">NIT {contenido.institucional.nit}</p>}
             <h1 className="mt-5 font-heading text-[1.85rem] leading-[1.15] sm:text-4xl lg:text-5xl xl:text-[3.4rem] lg:leading-[1.08]">{contenido.titulo}</h1>
             {contenido.subtitulo && <p className="mt-4 text-[0.95rem] leading-relaxed text-beige-dark/90 lg:mt-6 lg:text-lg">{contenido.subtitulo}</p>}
@@ -256,10 +261,15 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
         <div aria-hidden className="absolute -top-20 -right-24 h-72 w-72 rounded-full bg-sage/35 blur-3xl" />
         <div aria-hidden className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-gold/20 blur-3xl" />
         <div className="relative">
-          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium tracking-wide text-gold-light">
-            <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-            {contenido.marca}
-          </p>
+          {contenido.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={contenido.logo.blanco} alt={contenido.marca} className="h-20 w-auto" />
+          ) : (
+            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium tracking-wide text-gold-light">
+              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+              {contenido.marca}
+            </p>
+          )}
           <p className="mt-5 font-heading text-2xl leading-snug">Tu opinión nos ayuda a mejorar</p>
         </div>
 
@@ -318,7 +328,13 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
       <header className="sticky top-0 z-20 border-b border-beige-dark bg-beige/90 backdrop-blur-md lg:hidden">
         <div className="mx-auto max-w-xl px-5 pt-3 pb-3">
           <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-sage-dark">{contenido.marca}</span>
+            <span className="flex items-center gap-2 font-medium text-sage-dark">
+              {contenido.logo && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={contenido.logo.color} alt="" className="h-7 w-auto" />
+              )}
+              {contenido.marca}
+            </span>
             <span className="text-carbon-light tabular-nums">
               Paso {paso + 1} de {secciones.length}
             </span>

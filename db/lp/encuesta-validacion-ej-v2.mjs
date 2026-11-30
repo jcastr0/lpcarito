@@ -10,6 +10,7 @@ export const encuestaV2 = {
     version: 2,
     informe: "mentoria",
     marca: "Emprendiendo Juntas",
+    logo: { color: "/lp/logo-ej.svg", blanco: "/lp/logo-ej-blanco.svg" },
     lema: "Emprendiendo y aprendiendo, juntas.",
     titulo: "Validación de la propuesta de valor de Emprendiendo Juntas",
     institucional: {

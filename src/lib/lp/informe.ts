@@ -186,6 +186,7 @@ export function armarMentoria(
 
   return {
     marca: c.marca,
+    logo: c.logo?.blanco,
     titulo: c.titulo,
     nit: c.institucional?.nit,
     intro: c.intro ?? [],

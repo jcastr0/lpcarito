@@ -51,7 +51,8 @@ export default async function Page() {
           ← Volver al inicio
         </Link>
         <header className="mt-4 rounded-3xl bg-carbon px-6 py-8 text-beige-light lg:px-10 lg:py-10">
-          <p className="text-sm font-medium text-gold-light">{r.nombreComercial}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/lp/logo-ej-blanco.svg" alt={r.nombreComercial} className="h-20 w-auto lg:h-24" />
           <h1 className="mt-3 font-heading text-3xl leading-tight text-white lg:text-4xl">Política de tratamiento de datos personales</h1>
           <p className="mt-3 text-sm text-beige-dark/80">Vigente desde el {fecha(r.vigencia)}</p>
         </header>

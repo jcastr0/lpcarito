@@ -4,6 +4,7 @@ import Presentacion, { Diapositiva } from "./Presentacion";
 
 export type DatosMentoria = {
   marca: string;
+  logo?: string;
   titulo: string;
   nit?: string;
   intro: string[];
@@ -37,7 +38,12 @@ export default function InformeMentoria({ d, volver }: { d: DatosMentoria; volve
           {/* Réplica del encabezado del formulario */}
           <div className="overflow-hidden rounded-2xl border border-beige-dark bg-white shadow-xl shadow-carbon/5">
             <div className="bg-carbon px-6 py-6 text-beige-light">
-              <p className="text-xs font-medium tracking-wide text-gold-light">{d.marca}</p>
+              {d.logo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={d.logo} alt={d.marca} className="h-16 w-auto" />
+              ) : (
+                <p className="text-xs font-medium tracking-wide text-gold-light">{d.marca}</p>
+              )}
               {d.nit && <p className="mt-1 text-[11px] text-beige-dark/60">NIT {d.nit}</p>}
               <p className="mt-3 font-heading text-2xl leading-tight text-white lg:text-3xl">{d.titulo}</p>
             </div>

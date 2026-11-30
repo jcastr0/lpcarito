@@ -56,6 +56,8 @@ export type ContenidoEncuesta = {
   institucional?: Institucional;
   intro?: string[];
   marca: string;
+  /** Logotipo: versión a color (fondos claros) y blanca (fondos oscuros). */
+  logo?: { color: string; blanco: string };
   lema?: string;
   titulo: string;
   subtitulo?: string;
