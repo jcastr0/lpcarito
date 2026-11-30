@@ -23,7 +23,7 @@ export const encuestaV2 = {
       politica: "",
     },
     intro: [
-      "Hola, soy {firmante}, {cargo}. Gracias por tomarte unos minutos para esta encuesta. Queremos fortalecer nuestros servicios de formación y acompañamiento para brindarte la mejor experiencia y generar un mayor impacto en el ecosistema emprendedor.",
+      "Hola, soy {firmante}, {cargo}. Gracias por tomarte unos minutos para responder esta encuesta. Queremos fortalecer nuestros servicios de formación y acompañamiento para brindarte la mejor experiencia y generar un mayor impacto en el ecosistema emprendedor.",
       "A continuación encontrarás nuestra propuesta de valor. Te invito a leerla y a responder con sinceridad, desde tu experiencia; si puedes, cuéntanos ejemplos. Tus aportes nos ayudarán a decidir qué conservar, qué ajustar y qué incorporar para servirte mejor.",
     ],
     propuesta:
