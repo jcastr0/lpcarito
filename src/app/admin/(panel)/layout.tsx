@@ -11,8 +11,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
   return (
     <div className="min-h-dvh bg-beige">
       <header className="sticky top-0 z-20 bg-carbon text-beige-light">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
-          <Link href="/admin" className="font-heading text-lg">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-3 lg:px-8">
+          <Link href="/admin" className="flex items-center gap-3 font-heading text-lg"><span className="hidden rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-poppins text-[11px] font-medium tracking-wide text-gold-light lg:inline">Panel</span>
             Encuestas
           </Link>
           <div className="flex items-center gap-3 text-sm">
@@ -30,7 +30,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </div>
         </div>
       </header>
-      <div className="mx-auto max-w-5xl px-4 py-6 pb-16">{children}</div>
+      <div className="mx-auto max-w-[1440px] px-4 py-6 pb-16 lg:px-8 lg:py-8">{children}</div>
     </div>
   );
 }
