@@ -12,7 +12,7 @@ export const encuestaV2 = {
     marca: "Emprendiendo Juntas",
     logo: { color: "/lp/logo-ej.svg", blanco: "/lp/logo-ej-blanco.svg" },
     lema: "Emprendiendo y aprendiendo, juntas.",
-    duracion: "unos 5 minutos",
+    duracion: "te tomará unos 5 minutos",
     titulo: "Validación de la propuesta de valor de Emprendiendo Juntas",
     institucional: {
       razonSocial: "[Nombre o razón social del responsable]",
@@ -30,34 +30,30 @@ export const encuestaV2 = {
     propuesta:
       "Emprendiendo Juntas diseña soluciones formativas institucionales para organizaciones públicas, privadas y gremiales que buscan fortalecer las capacidades empresariales, comunicativas y digitales de sus colaboradores, afiliados o beneficiarios, mediante programas prácticos, contextualizados y con acompañamiento cercano, que convierten el aprendizaje en herramientas aplicables, autonomía y avances verificables.",
     cierreTitulo: "¡Gracias por tu tiempo!",
-    cierre: "Tu experiencia nos ayuda a mejorar nuestra propuesta de valor para brindarte un mejor servicio y un mayor impacto en el ecosistema emprendedor.",
-    cierreFirma: "Con cariño, Carolina Granados\nCEO de Emprendiendo Juntas",
+    cierre: "Tus respuestas quedaron registradas. Tu experiencia nos ayudará a fortalecer nuestra propuesta de valor para brindarte un mejor servicio.",
+    cierreFirma: "Con gratitud,\nLeidy Carolina Granados Celis\nCEO de Emprendiendo Juntas",
     privacidad: {
       texto:
         "De acuerdo con la Ley 1581 de 2012 de protección de datos personales, {razonSocial}, con NIT {nit}, tratará tus respuestas y tus datos de contacto para mejorar la propuesta de valor de Emprendiendo Juntas y hacer seguimiento a esta encuesta y, solo si marcas la casilla de novedades, para enviarte información sobre programas, servicios y eventos. Puedes conocer, actualizar y rectificar tus datos, solicitar prueba de tu autorización y pedir su revocación o la supresión de tus datos cuando proceda. Para ejercer estos derechos, comunícate con {correo} y {telefono}.{politica} Si citamos alguna respuesta, lo haremos sin datos que identifiquen a quien la escribió.",
       consentimiento: "Acepto la Política de tratamiento de datos personales y autorizo, conforme a la Ley 1581 de 2012, el tratamiento de mis respuestas y datos de contacto para esta encuesta y su seguimiento.",
-      consentimientoInfo: "Quiero recibir novedades sobre los programas, servicios y eventos de Emprendiendo Juntas.",
+      consentimientoInfo: "Autorizo el envío de información sobre programas, servicios y eventos de Emprendiendo Juntas.",
     },
     secciones: [
-      {
-        id: "contacto",
-        titulo: "Tus datos de contacto",
-        indicacion: "Los usaremos para el seguimiento de esta encuesta, según la política que aceptaste.",
-      },
+      { id: "contacto", titulo: "Tus datos de contacto" },
       {
         id: "validacion",
         titulo: "Tu opinión sobre nuestra propuesta de valor",
         mostrarPropuesta: true,
-        indicacion: "Lee la propuesta y responde con tus propias palabras. No incluyas datos personales en estas respuestas.",
+        indicacion: "Lee la propuesta y responde con base en tu experiencia. Por favor, no incluyas datos personales en tus respuestas.",
       },
     ],
     whatsapp:
-      "Hola 👋 Soy Carolina Granados, de *Emprendiendo Juntas*.\n\nEstamos mejorando nuestros servicios de formación y acompañamiento, y tu opinión es muy valiosa para nosotras. ¿Me ayudas respondiendo esta encuesta? Son 5 preguntas sobre nuestra propuesta de valor y te toma unos minutos:\n\n{ENLACE}\n\n¡Mil gracias por tu tiempo! 💛",
+      "Hola, ¿cómo estás? Te saluda Carolina Granados, de *Emprendiendo Juntas*.\n\nEstamos fortaleciendo nuestros servicios de formación y acompañamiento, y tu opinión es muy valiosa para nosotras. ¿Me ayudas respondiendo esta breve encuesta? Te tomará unos 5 minutos:\n\n{ENLACE}\n\n¡Muchas gracias por tu tiempo!",
   },
   preguntas: [
     {
       seccion: "contacto", codigo: "c_contacto", tipo: "contacto",
-      enunciado: "Déjanos tus datos para mantenernos en contacto.",
+      enunciado: "Confirma tus datos para facilitar el seguimiento de esta encuesta.",
       config: {
         requiereAutorizacion: true,
         campos: [

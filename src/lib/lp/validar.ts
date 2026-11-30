@@ -56,7 +56,7 @@ export function errorPregunta(p: Pregunta, r: Respuestas, autoriza?: boolean): s
       }
       const obj = (v && typeof v === "object" && !Array.isArray(v) ? v : {}) as Record<string, string>;
       const faltan = obligatorios.filter((c) => !texto(obj[c.clave])).map((c) => c.etiqueta);
-      if (faltan.length) return `Completa: ${faltan.join(", ")}.`;
+      if (faltan.length) return `Completa los campos obligatorios: ${faltan.join(", ")}.`;
       if (!hayContacto(p, r)) return null;
       for (const c of p.config.campos ?? []) {
         if (texto(obj[c.clave]).length > MAX_CONTACTO) return `${c.etiqueta}: demasiado largo.`;

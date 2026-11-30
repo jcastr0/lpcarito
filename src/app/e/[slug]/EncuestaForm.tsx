@@ -187,7 +187,6 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
                   <path d="M12 7v5l3 2" strokeLinecap="round" />
                 </svg>
                 <span>
-                  {preguntas.some((p) => p.tipo === "contacto") ? "Tus datos y " : ""}
                   {preguntas.filter((p) => p.tipo !== "contacto").length} preguntas
                   {contenido.duracion ? ` · ${contenido.duracion}` : ""}
                 </span>
@@ -225,10 +224,11 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
                 aria-labelledby="antes-de-comenzar"
               >
                 <h2 id="antes-de-comenzar" className="font-heading text-xl text-carbon">
-                  Antes de comenzar
+                  Autorización de tratamiento de datos
                 </h2>
                 <p className="mt-1 text-sm leading-relaxed text-carbon-light">
-                  Protegemos tus datos según la Ley 1581 de 2012. Responsable: {contenido.institucional?.razonSocial}.
+                  Responsable del tratamiento: {contenido.institucional?.razonSocial}, NIT {contenido.institucional?.nit}. Tus datos se tratan
+                  conforme a la Ley 1581 de 2012.
                 </p>
                 <details className="mt-3 text-sm leading-relaxed text-carbon-light">
                   <summary className="cursor-pointer font-medium text-sage-dark">Ver aviso de privacidad</summary>
@@ -252,7 +252,7 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
                 </div>
                 {alertaAceptar && !autoriza && (
                   <p role="alert" className="mt-3 text-sm font-medium text-[#8F3A30]">
-                    Marca la casilla obligatoria para comenzar la encuesta.
+                    Para comenzar, acepta la Política de tratamiento de datos personales.
                   </p>
                 )}
               </section>
@@ -266,7 +266,7 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
                 Responder encuesta
                 <Flecha />
               </button>
-              <p className="mt-3 text-center text-sm text-carbon-light">Tus respuestas se guardan si recargas la página</p>
+              <p className="mt-3 text-center text-sm text-carbon-light">Tu avance se guarda automáticamente en este dispositivo.</p>
             </div>
           </div>
         </div>
