@@ -34,8 +34,8 @@ export const encuestaV2 = {
     privacidad: {
       texto:
         "De acuerdo con la Ley 1581 de 2012 de protección de datos personales, {razonSocial}, con NIT {nit}, tratará tus respuestas para mejorar la propuesta de valor de Emprendiendo Juntas. Si decides compartir tus datos de contacto, se usarán según lo que autorices: para hacer seguimiento a esta encuesta y, si así lo eliges, para enviarte información sobre nuestros programas y servicios. Puedes conocer, actualizar y rectificar tus datos, solicitar prueba de tu autorización y pedir su revocación o la supresión de tus datos cuando proceda. Para ejercer estos derechos, comunícate con {correo} y {telefono}.{politica} Si citamos alguna respuesta, lo haremos sin datos que identifiquen a quien la escribió.",
-      consentimiento: "Autorizo a {razonSocial} a tratar mis datos de contacto para hacer seguimiento a esta encuesta, según el aviso anterior.",
-      consentimientoInfo: "También quiero recibir información sobre los programas, servicios y novedades de Emprendiendo Juntas.",
+      consentimiento: "Autorizo de manera previa, expresa e informada a {razonSocial} a tratar mis datos de contacto para hacer seguimiento a esta encuesta, conforme a la Ley 1581 de 2012 y a su Política de tratamiento de datos personales.",
+      consentimientoInfo: "También autorizo que me contacten para enviarme información sobre los programas, servicios y novedades de Emprendiendo Juntas, conforme a la misma ley y política.",
     },
     secciones: [
       {
