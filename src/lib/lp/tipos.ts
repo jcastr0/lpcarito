@@ -46,6 +46,8 @@ export type Institucional = {
   cargo: string;
   correo: string;
   telefono: string;
+  /** Ciudad y dirección de domicilio (opcional, aparece en la política). */
+  domicilio?: string;
   politica?: string;
 };
 

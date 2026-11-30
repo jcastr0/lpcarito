@@ -162,7 +162,7 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
             {contenido.intro && (
               <p className="mt-6 flex items-center gap-2 text-sm text-beige-dark/80">
                 <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                {preguntas.filter((p) => p.tipo !== "contacto").length} preguntas abiertas · datos de contacto opcionales
+                {preguntas.filter((p) => p.tipo !== "contacto").length} preguntas · tus datos de contacto son opcionales
               </p>
             )}
             {contenido.duracion && (
@@ -260,7 +260,7 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
             <span className="h-1.5 w-1.5 rounded-full bg-gold" />
             {contenido.marca}
           </p>
-          <p className="mt-5 font-heading text-2xl leading-snug">Validación de propuesta de valor</p>
+          <p className="mt-5 font-heading text-2xl leading-snug">Tu opinión nos ayuda a mejorar</p>
         </div>
 
         <ol className="relative mt-10 space-y-1">
@@ -374,6 +374,7 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
               autorizaInfo={autorizaInfo}
               setAutorizaInfo={setAutorizaInfo}
               privacidad={contenido.privacidad}
+              politicaUrl={contenido.institucional ? contenido.institucional.politica || `/e/${slug}/politica` : undefined}
             />
           ))}
         </div>
@@ -446,6 +447,7 @@ type CampoProps = {
   autorizaInfo: boolean;
   setAutorizaInfo: (v: boolean) => void;
   privacidad: ContenidoEncuesta["privacidad"];
+  politicaUrl?: string;
 };
 
 function Casilla({ activo, onChange, texto }: { activo: boolean; onChange: (v: boolean) => void; texto: string }) {
@@ -464,7 +466,7 @@ function Casilla({ activo, onChange, texto }: { activo: boolean; onChange: (v: b
   );
 }
 
-function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, autorizaInfo, setAutorizaInfo, privacidad }: CampoProps) {
+function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, autorizaInfo, setAutorizaInfo, privacidad, politicaUrl }: CampoProps) {
   const otro = valorOtro(p);
   const v = r[p.codigo];
   const idError = `err-${p.codigo}`;
@@ -615,6 +617,11 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, autorizaInf
                     </p>
                   )}
                   <p className="mt-2">{privacidad.texto}</p>
+                  {politicaUrl && (
+                    <a href={politicaUrl} target="_blank" rel="noopener" className="mt-2 inline-block font-medium text-sage-dark underline decoration-sage/50 underline-offset-2">
+                      Política de tratamiento de datos personales ↗
+                    </a>
+                  )}
                 </div>
               );
               const campos = (

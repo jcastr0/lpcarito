@@ -218,6 +218,7 @@ export async function guardarInstitucional(form: FormData) {
     cargo: texto(form, "cargo", 120),
     correo: texto(form, "correo", 200),
     telefono: texto(form, "telefono", 60),
+    domicilio: texto(form, "domicilio", 200),
     politica: texto(form, "politica", 300),
   };
   await db()

@@ -11,7 +11,7 @@ export function rellenar(texto: string, c: ContenidoEncuesta): string {
     nit: inst.nit,
     correo: inst.correo,
     telefono: inst.telefono,
-    politica: inst.politica ? ` Consulta la política de tratamiento en ${inst.politica}.` : "",
+    politica: " Consulta la política de tratamiento de datos personales en el enlace de abajo.",
   };
   return texto.replace(/\{(\w+)\}/g, (m, k) => (k in valores ? valores[k] : m));
 }
