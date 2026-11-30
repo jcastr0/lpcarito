@@ -28,7 +28,9 @@ export const encuestaV2 = {
     ],
     propuesta:
       "Emprendiendo Juntas diseña soluciones formativas institucionales para organizaciones públicas, privadas y gremiales que buscan fortalecer las capacidades empresariales, comunicativas y digitales de sus colaboradores, afiliados o beneficiarios, mediante programas prácticos, contextualizados y con acompañamiento cercano, que convierten el aprendizaje en herramientas aplicables, autonomía y avances verificables.",
-    cierre: "Gracias por compartir tu experiencia. Tu respuesta nos ayudará a mejorar la propuesta de valor y los programas de Emprendiendo Juntas.",
+    cierreTitulo: "¡Gracias por tu tiempo!",
+    cierre: "Tu experiencia nos ayuda a mejorar nuestra propuesta de valor para brindarte un mejor servicio y un mayor impacto en el ecosistema emprendedor.",
+    cierreFirma: "Con cariño, Carolina Granados\nCEO de Emprendiendo Juntas",
     privacidad: {
       texto:
         "{razonSocial}, con NIT {nit}, tratará tus respuestas para mejorar la propuesta de valor de Emprendiendo Juntas. Si decides compartir tus datos de contacto, se usarán según lo que autorices: para hacer seguimiento a esta encuesta y, si así lo eliges, para enviarte información sobre nuestros programas y servicios. Puedes conocer, actualizar y rectificar tus datos, solicitar prueba de tu autorización y pedir su revocación o la supresión de tus datos cuando proceda. Para ejercer estos derechos, comunícate con {correo} y {telefono}.{politica} Si citamos alguna respuesta, lo haremos sin datos que identifiquen a quien la escribió.",

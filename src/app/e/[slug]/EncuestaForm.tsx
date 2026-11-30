@@ -231,12 +231,17 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
     return (
       <main className="min-h-dvh flex items-center justify-center bg-beige px-6">
         <div className="max-w-md text-center animate-scale-in">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-sage text-white shadow-lg shadow-sage/30">
-            <svg aria-hidden viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2.5">
-              <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <h1 className="mt-6 font-heading text-3xl text-carbon">¡Gracias!</h1>
+          {contenido.logo ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={contenido.logo.color} alt={contenido.marca} className="mx-auto h-28 w-auto sm:h-32" />
+          ) : (
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-sage text-white shadow-lg shadow-sage/30">
+              <svg aria-hidden viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+          )}
+          <h1 className="mt-6 font-heading text-3xl text-carbon">{contenido.cierreTitulo ?? "¡Gracias!"}</h1>
           <p className="mt-4 leading-relaxed text-carbon-light">{contenido.cierre}</p>
           {fuePrueba && (
             <p className="mt-6 rounded-xl bg-gold/15 px-4 py-3 text-sm text-gold-dark">
@@ -244,7 +249,11 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
             </p>
           )}
           {contenido.lema && <p className="mt-8 font-heading italic text-sage-dark">{contenido.lema}</p>}
-          <p className="mt-2 text-xs uppercase tracking-[0.2em] text-sage">{contenido.marca}</p>
+          {contenido.cierreFirma ? (
+            <p className="mt-6 whitespace-pre-line text-sm leading-relaxed text-carbon-light">{contenido.cierreFirma}</p>
+          ) : (
+            <p className="mt-2 text-xs uppercase tracking-[0.2em] text-sage">{contenido.marca}</p>
+          )}
         </div>
       </main>
     );

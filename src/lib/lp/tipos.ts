@@ -67,6 +67,10 @@ export type ContenidoEncuesta = {
   propuesta?: string;
   promesa?: string;
   cierre: string;
+  /** Título de la pantalla final (por defecto "¡Gracias!"). */
+  cierreTitulo?: string;
+  /** Firma bajo el mensaje final; admite saltos de línea. */
+  cierreFirma?: string;
   privacidad: { responsable?: string; correo?: string; texto: string; consentimiento: string; consentimientoInfo?: string };
   secciones: Seccion[];
   whatsapp?: string;
