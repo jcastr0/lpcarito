@@ -29,6 +29,12 @@ export type Pregunta = {
 
 export type Seccion = { id: string; titulo: string; mostrarPropuesta?: boolean };
 
+export type Criterio =
+  | { tipo: "pctAlto"; codigo: string; umbral: number; texto: string }
+  | { tipo: "positivas"; codigo: string; umbral: number; texto: string }
+  | { tipo: "opcionMax"; codigo: string; valor: string; umbral: number; texto: string }
+  | { tipo: "minRespuestas"; umbral: number; texto: string };
+
 export type ContenidoEncuesta = {
   marca: string;
   lema?: string;
@@ -43,6 +49,7 @@ export type ContenidoEncuesta = {
   privacidad: { responsable: string; correo: string; texto: string; consentimiento: string };
   secciones: Seccion[];
   whatsapp?: string;
+  criterios?: Criterio[];
 };
 
 export type EstadoEncuesta = "borrador" | "abierta" | "cerrada";
@@ -56,6 +63,8 @@ export type Encuesta = {
   contenido: ContenidoEncuesta;
   estado: EstadoEncuesta;
   created_at: string;
+  informe_token?: string | null;
+  informe_publico?: boolean;
 };
 
 /** Respuestas del formulario: valor único, lista (múltiple), texto u objeto de contacto. */

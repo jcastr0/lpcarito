@@ -45,6 +45,13 @@ export const encuesta = {
       { id: "opinion", titulo: "Tu opinión" },
       { id: "contacto", titulo: "Contacto (opcional)" },
     ],
+    criterios: [
+      { tipo: "pctAlto", codigo: "p05_claridad", umbral: 50, texto: "La mayoría califica la claridad con 4 o 5" },
+      { tipo: "pctAlto", codigo: "p06_relevancia", umbral: 50, texto: "La mayoría califica la relevancia con 4 o 5" },
+      { tipo: "positivas", codigo: "p09_interes", umbral: 0, texto: "Hay interés explícito en conocer más, conversar o recomendar" },
+      { tipo: "opcionMax", codigo: "p07_diferencial", valor: "o7", umbral: 25, texto: "El diferencial se percibe (menos del 25% dice no percibirlo)" },
+      { tipo: "minRespuestas", umbral: 20, texto: "Se alcanzó el mínimo de 20 respuestas" },
+    ],
     whatsapp:
       "Hola, estoy validando la propuesta de valor de *Emprendiendo Juntas*, una comunidad que diseña programas formativos para fortalecer capacidades empresariales, comunicativas y digitales en mujeres emprendedoras y comunidades.\n\nTu opinión me ayudaría mucho a mejorar esta propuesta y hacerla más pertinente para organizaciones y emprendedoras.\n\nLa encuesta toma menos de 7 minutos:\n\n{ENLACE}\n\n¡Gracias por apoyar este proceso!",
   },

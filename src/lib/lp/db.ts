@@ -14,7 +14,7 @@ export function db(): SupabaseClient {
   return cliente;
 }
 
-const COLS_ENCUESTA = "id, codigo, slug, titulo, descripcion, contenido, estado, created_at";
+const COLS_ENCUESTA = "id, codigo, slug, titulo, descripcion, contenido, estado, created_at, informe_token, informe_publico";
 
 export async function encuestaPorSlug(slug: string): Promise<Encuesta | null> {
   const { data, error } = await db().from("lp02").select(COLS_ENCUESTA).eq("slug", slug).maybeSingle();
@@ -37,4 +37,21 @@ export async function preguntasDe(encuestaId: string): Promise<Pregunta[]> {
     .order("orden");
   if (error) throw error;
   return (data ?? []) as Pregunta[];
+}
+
+export async function encuestaPorInforme(token: string): Promise<Encuesta | null> {
+  if (!/^[A-Za-z0-9_-]{16,64}$/.test(token)) return null;
+  const { data, error } = await db().from("lp02").select(COLS_ENCUESTA).eq("informe_token", token).eq("informe_publico", true).maybeSingle();
+  if (error) throw error;
+  return data as Encuesta | null;
+}
+
+export async function respuestasDe(encuestaId: string) {
+  const { data, error } = await db()
+    .from("lp04")
+    .select("id, created_at, datos, autoriza_contacto")
+    .eq("encuesta_id", encuestaId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data ?? [];
 }

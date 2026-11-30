@@ -1,6 +1,7 @@
 "use server";
 
 import bcrypt from "bcryptjs";
+import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -116,4 +117,25 @@ export async function borrarRespuesta(form: FormData) {
   const encuestaId = String(form.get("encuesta_id") ?? "");
   await db().from("lp04").delete().eq("id", id).eq("encuesta_id", encuestaId);
   revalidatePath(`/admin/encuestas/${encuestaId}`);
+}
+
+/** Activa/desactiva el enlace privado del informe. "nuevo" genera un enlace distinto (invalida el anterior). */
+export async function configurarInforme(form: FormData) {
+  await requerirSesion();
+  const id = String(form.get("id") ?? "");
+  const accion = String(form.get("accion") ?? "");
+  const { data: e } = await db().from("lp02").select("informe_token").eq("id", id).maybeSingle();
+  if (!e) return;
+  const cambios: Record<string, unknown> = { updated_at: new Date().toISOString() };
+  if (accion === "activar") {
+    cambios.informe_publico = true;
+    if (!e.informe_token) cambios.informe_token = randomBytes(18).toString("base64url");
+  } else if (accion === "desactivar") {
+    cambios.informe_publico = false;
+  } else if (accion === "nuevo") {
+    cambios.informe_token = randomBytes(18).toString("base64url");
+    cambios.informe_publico = true;
+  } else return;
+  await db().from("lp02").update(cambios).eq("id", id);
+  revalidatePath(`/admin/encuestas/${id}`);
 }

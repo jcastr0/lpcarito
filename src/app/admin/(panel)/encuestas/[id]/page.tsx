@@ -4,7 +4,8 @@ import { db, encuestaPorId, preguntasDe } from "@/lib/lp/db";
 import { resumir, textoRespuesta, type FilaRespuesta } from "@/lib/lp/resumen";
 import { urlBase } from "@/lib/lp/url";
 import type { Pregunta } from "@/lib/lp/tipos";
-import { borrarRespuesta, cambiarEstado } from "../../../actions";
+import { evaluarCriterios } from "@/lib/lp/informe";
+import { borrarRespuesta, cambiarEstado, configurarInforme } from "../../../actions";
 import Copiar from "../../Copiar";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ vista?: string; r?: string }> };
@@ -37,21 +38,13 @@ export default async function Page({ params, searchParams }: Props) {
   const claridad = indicador("p05_claridad");
   const relevancia = indicador("p06_relevancia");
   const interes = indicador("p09_interes");
-  const diferencial = indicador("p07_diferencial");
   const contacto = preguntas.find((p) => p.tipo === "contacto");
   const pregunta = (codigo: string) => preguntas.find((p) => p.codigo === codigo);
   const autorizados = filas.filter((f) => f.autoriza_contacto).length;
   const enlace = `${base}/e/${encuesta.slug}`;
   const pct = Math.min(100, Math.round((filas.length / META) * 100));
 
-  const sinDiferencial = diferencial?.conteos.find((c) => c.etiqueta.startsWith("No percibo"));
-  const criterios = [
-    { texto: "La mayoría califica la claridad con 4 o 5", ok: claridad?.total ? (claridad.pctAlto ?? 0) > 50 : null, detalle: claridad?.total ? `${claridad.pctAlto}%` : "—" },
-    { texto: "La mayoría califica la relevancia con 4 o 5", ok: relevancia?.total ? (relevancia.pctAlto ?? 0) > 50 : null, detalle: relevancia?.total ? `${relevancia.pctAlto}%` : "—" },
-    { texto: "Hay interés explícito (info, conversación o recomendaría)", ok: interes?.total ? (interes.pctAlto ?? 0) > 0 : null, detalle: interes?.total ? `${interes.pctAlto}%` : "—" },
-    { texto: "El diferencial se percibe (pocos marcan “no percibo”)", ok: diferencial?.total ? (sinDiferencial?.pct ?? 0) < 25 : null, detalle: diferencial?.total ? `${sinDiferencial?.pct ?? 0}% no lo percibe` : "—" },
-    { texto: `Mínimo ${META} respuestas`, ok: filas.length >= META, detalle: `${filas.length}/${META}` },
-  ];
+  const criterios = evaluarCriterios(encuesta.contenido.criterios, preguntas, filas).map((c) => ({ texto: c.texto, ok: c.ok, detalle: c.valor }));
 
   const seleccionada = filas.find((f) => f.id === seleccion) ?? filas[0];
   const nombreDe = (f: FilaRespuesta) => {
@@ -98,6 +91,45 @@ export default async function Page({ params, searchParams }: Props) {
           </a>
         </div>
       </div>
+
+      {/* Informe para la mentoría */}
+      <section className="mt-6 flex flex-col gap-4 rounded-2xl border border-gold/30 bg-gradient-to-r from-gold/[0.08] to-sage/[0.06] p-5 lg:flex-row lg:items-center lg:justify-between lg:p-6">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-dark">Informe de resultados</p>
+          <p className="mt-1 text-sm text-carbon-light">
+            Para la mentoría: modo presentación a pantalla completa, PDF y enlace privado de solo lectura (sin datos de contacto).
+          </p>
+          {encuesta.informe_publico && encuesta.informe_token && (
+            <p className="mt-2 break-all font-mono text-xs text-carbon">{`${base}/i/${encuesta.informe_token}`}</p>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2 lg:shrink-0">
+          <Link href={`/admin/informe/${id}`} className="btn-primario !min-h-10 text-sm">
+            ▶ Ver / presentar informe
+          </Link>
+          {encuesta.informe_publico && encuesta.informe_token ? (
+            <>
+              <Copiar texto={`${base}/i/${encuesta.informe_token}`} etiqueta="Copiar enlace privado" className="btn-secundario !min-h-10 text-sm" />
+              <form action={configurarInforme}>
+                <input type="hidden" name="id" value={id} />
+                <input type="hidden" name="accion" value="nuevo" />
+                <button className="btn-secundario !min-h-10 text-sm" title="Invalida el enlace anterior">Generar otro</button>
+              </form>
+              <form action={configurarInforme}>
+                <input type="hidden" name="id" value={id} />
+                <input type="hidden" name="accion" value="desactivar" />
+                <button className="btn-secundario !min-h-10 text-sm">Desactivar enlace</button>
+              </form>
+            </>
+          ) : (
+            <form action={configurarInforme}>
+              <input type="hidden" name="id" value={id} />
+              <input type="hidden" name="accion" value="activar" />
+              <button className="btn-secundario !min-h-10 text-sm">Activar enlace privado</button>
+            </form>
+          )}
+        </div>
+      </section>
 
       {/* Indicadores */}
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">

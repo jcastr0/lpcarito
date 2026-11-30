@@ -171,3 +171,14 @@ button:focus-visible {
 @media (min-width: 64rem) {
   .opcion:hover:not(.opcion-activa) { border-color: var(--color-sage-light); background: var(--color-white); }
 }
+
+/* ===== Informe: impresión / PDF ===== */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+  html, body { background: #fff !important; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .no-print { display: none !important; }
+  .informe .slide { min-height: auto !important; break-after: page; border: 0 !important; padding: 8mm 4mm !important; }
+  .informe .slide:last-child { break-after: auto; }
+  .informe article { break-inside: avoid; }
+}
