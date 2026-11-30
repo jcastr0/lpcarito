@@ -7,8 +7,8 @@ export default function Hero() {
       <div className="absolute top-20 right-[10%] w-[500px] h-[500px] bg-sage/6 rounded-full blur-[120px]" />
       <div className="absolute bottom-10 left-[5%] w-[300px] h-[300px] bg-gold/6 rounded-full blur-[100px]" />
 
-      <div className="relative max-w-6xl mx-auto px-6 py-28 grid md:grid-cols-2 gap-16 items-center">
-        <div className="space-y-10">
+      <div className="relative max-w-6xl mx-auto px-6 pt-8 pb-16 md:py-28 grid md:grid-cols-2 gap-10 md:gap-16 items-center">
+        <div className="space-y-8 md:space-y-10 order-2 md:order-1">
           <div className="inline-flex items-center gap-2.5 bg-sage/8 text-sage text-xs font-semibold px-4 py-2 rounded-full tracking-[0.15em] uppercase animate-fade-in-up stagger-1">
             <span className="w-1.5 h-1.5 bg-sage rounded-full animate-pulse" />
             Estrategia · Comunicación · Liderazgo
@@ -44,21 +44,21 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="relative hidden md:flex justify-center animate-scale-in stagger-3">
+        <div className="relative flex justify-center order-1 md:order-2 animate-scale-in stagger-3">
           <div className="p-2 rounded-[2rem] bg-sage/5 ring-1 ring-sage/10">
-            <div className="w-80 h-[26rem] rounded-[calc(2rem-0.5rem)] overflow-hidden relative">
+            <div className="w-56 h-72 sm:w-64 sm:h-80 md:w-80 md:h-[26rem] rounded-[calc(2rem-0.5rem)] overflow-hidden relative">
               <Image
                 src="/carolina-hero.png"
                 alt="Leidy Carolina Granados Celis"
                 fill
                 className="object-cover object-top"
                 priority
-                sizes="320px"
+                sizes="(min-width: 768px) 320px, 256px"
               />
             </div>
           </div>
-          <div className="absolute -bottom-6 -right-6 w-36 h-36 border border-gold/20 rounded-[1.5rem] -z-10" />
-          <div className="absolute -top-6 -left-6 w-24 h-24 border border-sage/20 rounded-full -z-10" />
+          <div className="absolute -bottom-4 -right-4 md:-bottom-6 md:-right-6 w-24 h-24 md:w-36 md:h-36 border border-gold/20 rounded-[1.5rem] -z-10" />
+          <div className="absolute -top-4 -left-4 md:-top-6 md:-left-6 w-16 h-16 md:w-24 md:h-24 border border-sage/20 rounded-full -z-10" />
         </div>
       </div>
     </section>
