@@ -44,7 +44,7 @@ export const encuestaV2 = {
       { id: "contacto", titulo: "Sigamos en contacto (opcional)" },
     ],
     whatsapp:
-      "Hola, estoy validando la propuesta de valor de *Emprendiendo Juntas* con clientes y organizaciones con las que hemos trabajado.\n\nTu experiencia me ayudaría mucho a decidir qué conservar, qué ajustar y qué incorporar. Son cinco preguntas abiertas:\n\n{ENLACE}\n\n¡Gracias!",
+      "Hola 👋 Soy Carolina Granados, de *Emprendiendo Juntas*.\n\nEstamos mejorando nuestros servicios de formación y acompañamiento, y tu opinión es muy valiosa para nosotras. ¿Me ayudas respondiendo esta encuesta? Son 5 preguntas sobre nuestra propuesta de valor y te toma unos minutos:\n\n{ENLACE}\n\nTus datos de contacto son opcionales. ¡Mil gracias por tu tiempo! 💛",
   },
   preguntas: [
     { seccion: "validacion", codigo: "a1_comprension", tipo: "abierta", obligatoria: true, config: { tema: "Alineación con tu experiencia" },
