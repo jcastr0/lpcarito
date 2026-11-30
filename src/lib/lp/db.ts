@@ -14,7 +14,7 @@ export function db(): SupabaseClient {
   return cliente;
 }
 
-const COLS_ENCUESTA = "id, codigo, slug, titulo, descripcion, contenido, estado, created_at, informe_token, informe_publico";
+const COLS_ENCUESTA = "id, codigo, slug, titulo, descripcion, contenido, estado, created_at, informe_token, informe_publico, propuesta_final, propuesta_final_aportes";
 
 export async function encuestaPorSlug(slug: string): Promise<Encuesta | null> {
   const { data, error } = await db().from("lp02").select(COLS_ENCUESTA).eq("slug", slug).maybeSingle();
@@ -49,9 +49,39 @@ export async function encuestaPorInforme(token: string): Promise<Encuesta | null
 export async function respuestasDe(encuestaId: string) {
   const { data, error } = await db()
     .from("lp04")
-    .select("id, created_at, datos, autoriza_contacto")
+    .select("id, created_at, datos, autoriza_contacto, autoriza_info, valida, motivo_invalida")
     .eq("encuesta_id", encuestaId)
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return data ?? [];
+  return (data ?? []) as FilaCompleta[];
+}
+
+export type FilaCompleta = {
+  id: string;
+  created_at: string;
+  datos: import("./tipos").Respuestas;
+  autoriza_contacto: boolean | null;
+  autoriza_info: boolean | null;
+  valida: boolean;
+  motivo_invalida: "prueba" | "duplicado" | "no_cliente" | "otro" | null;
+};
+
+export type Destacado = {
+  id: string;
+  respuesta_id: string;
+  pregunta_codigo: string;
+  extracto: string;
+  explicacion: string;
+  orden: number;
+};
+
+export async function destacadosDe(encuestaId: string): Promise<Destacado[]> {
+  const { data, error } = await db()
+    .from("lp05")
+    .select("id, respuesta_id, pregunta_codigo, extracto, explicacion, orden")
+    .eq("encuesta_id", encuestaId)
+    .order("orden")
+    .order("created_at");
+  if (error) throw error;
+  return (data ?? []) as Destacado[];
 }

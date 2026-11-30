@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { encuestaPorInforme, preguntasDe, respuestasDe } from "@/lib/lp/db";
-import { armarInforme } from "@/lib/lp/informe";
+import { destacadosDe, encuestaPorInforme, preguntasDe, respuestasDe } from "@/lib/lp/db";
+import { armarInforme, armarMentoria } from "@/lib/lp/informe";
+import { urlBase } from "@/lib/lp/url";
+import InformeMentoria from "@/components/lp/InformeMentoria";
 import type { Respuestas } from "@/lib/lp/tipos";
 import InformeVista from "@/components/lp/InformeVista";
 
@@ -21,7 +23,11 @@ export default async function Page({ params }: { params: Promise<{ token: string
       </main>
     );
   }
+  if (encuesta.contenido.informe === "mentoria") {
+    const [pm, fm, dm, base] = await Promise.all([preguntasDe(encuesta.id), respuestasDe(encuesta.id), destacadosDe(encuesta.id), urlBase()]);
+    return <InformeMentoria d={armarMentoria(encuesta, pm, fm, dm, base)} />;
+  }
   const [preguntas, filas] = await Promise.all([preguntasDe(encuesta.id), respuestasDe(encuesta.id)]);
-  const informe = armarInforme(encuesta.contenido, preguntas, filas as { created_at: string; datos: Respuestas; autoriza_contacto: boolean | null }[]);
+  const informe = armarInforme(encuesta.contenido, preguntas, filas.filter((f) => f.valida) as { created_at: string; datos: Respuestas; autoriza_contacto: boolean | null }[]);
   return <InformeVista informe={informe} tituloEncuesta={encuesta.titulo} />;
 }

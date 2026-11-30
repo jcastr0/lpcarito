@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "lp:migrar": "node scripts/lp-migrar.mjs",
-    "lp:crear-usuario": "node scripts/lp-crear-usuario.mjs"
+    "lp:crear-usuario": "node scripts/lp-crear-usuario.mjs",
+    "lp:encuesta-v2": "node scripts/lp-encuesta-v2.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { db, encuestaPorId, preguntasDe } from "@/lib/lp/db";
+import { db, destacadosDe, encuestaPorId, preguntasDe, respuestasDe } from "@/lib/lp/db";
+import PanelMentoria from "./PanelMentoria";
 import { resumir, textoRespuesta, type FilaRespuesta } from "@/lib/lp/resumen";
 import { urlBase } from "@/lib/lp/url";
 import type { Pregunta } from "@/lib/lp/tipos";
@@ -22,6 +23,11 @@ export default async function Page({ params, searchParams }: Props) {
   const { vista = "resumen", r: seleccion } = await searchParams;
   const encuesta = await encuestaPorId(id);
   if (!encuesta) notFound();
+
+  if (encuesta.contenido.informe === "mentoria") {
+    const [preguntasM, filasM, destacados, baseM] = await Promise.all([preguntasDe(id), respuestasDe(id), destacadosDe(id), urlBase()]);
+    return <PanelMentoria encuesta={encuesta} preguntas={preguntasM} filas={filasM} destacados={destacados} base={baseM} vista={vista} />;
+  }
 
   const [preguntas, { data }, base] = await Promise.all([
     preguntasDe(id),

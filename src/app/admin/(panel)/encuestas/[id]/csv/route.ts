@@ -26,7 +26,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
   const preguntas = await preguntasDe(id);
   const { data } = await db()
     .from("lp04")
-    .select("created_at, datos, autoriza_contacto")
+    .select("created_at, datos, autoriza_contacto, autoriza_info, valida, motivo_invalida")
     .eq("encuesta_id", id)
     .order("created_at");
 
@@ -39,14 +39,21 @@ export async function GET(_: Request, { params }: { params: Promise<{ id: string
     ...normales.map((p) => p.codigo),
     ...campos.map((c) => `contacto_${c.clave}`),
     "autoriza_contacto",
+    "autoriza_info_futura",
+    "valida",
+    "motivo_no_valida",
   ];
-  const filas = (data ?? []).map((f: { created_at: string; datos: Respuestas; autoriza_contacto: boolean | null }) => {
+  type F = { created_at: string; datos: Respuestas; autoriza_contacto: boolean | null; autoriza_info: boolean | null; valida: boolean; motivo_invalida: string | null };
+  const filas = ((data ?? []) as F[]).map((f) => {
     const c = (contacto ? f.datos[contacto.codigo] : undefined) as Record<string, string> | undefined;
     return [
       new Date(f.created_at).toLocaleString("es-CO", { timeZone: "America/Bogota" }),
       ...normales.map((p) => textoRespuesta(p, f.datos)),
       ...campos.map((k) => c?.[k.clave] ?? ""),
       f.autoriza_contacto === null ? "" : f.autoriza_contacto ? "Sí" : "No",
+      f.autoriza_info === null ? "" : f.autoriza_info ? "Sí" : "No",
+      f.valida ? "Sí" : "No",
+      f.motivo_invalida ?? "",
     ];
   });
 

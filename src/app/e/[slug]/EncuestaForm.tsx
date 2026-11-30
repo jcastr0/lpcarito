@@ -5,7 +5,7 @@ import type { ContenidoEncuesta, Pregunta, Respuestas } from "@/lib/lp/tipos";
 import { claveOtro, errorPregunta, MAX_ABIERTA, MAX_OTRO, valorOtro } from "@/lib/lp/validar";
 import { enviarRespuesta } from "./actions";
 
-type Props = { slug: string; contenido: ContenidoEncuesta; preguntas: Pregunta[] };
+type Props = { slug: string; contenido: ContenidoEncuesta; preguntas: Pregunta[]; vistaPrevia?: boolean };
 type Vista = "intro" | "pasos" | "gracias";
 
 const leer = (k: string) => {
@@ -23,7 +23,7 @@ const guardar = (k: string, v: unknown) => {
   } catch {}
 };
 
-export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
+export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }: Props) {
   const clave = `lp-encuesta-${slug}`;
   const secciones = useMemo(
     () => contenido.secciones.filter((s) => preguntas.some((p) => p.seccion === s.id)),
@@ -35,6 +35,8 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
   const [paso, setPaso] = useState(0);
   const [r, setR] = useState<Respuestas>({});
   const [autoriza, setAutoriza] = useState(false);
+  const [autorizaInfo, setAutorizaInfo] = useState(false);
+  const [fuePrueba, setFuePrueba] = useState(false);
   const [inicio, setInicio] = useState(0);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [errorGeneral, setErrorGeneral] = useState("");
@@ -92,11 +94,13 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
         slug,
         respuestas: r,
         autoriza,
+        autorizaInfo,
         inicio,
         trampa: trampa.current?.value ?? "",
       });
       if (res.ok) {
         guardar(clave, null);
+        setFuePrueba(!!res.prueba);
         setVista("gracias");
         subir();
       } else {
@@ -133,10 +137,17 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
     subir();
   };
 
+  const banner = vistaPrevia && (
+    <div className="relative z-50 bg-gold px-4 py-1.5 text-center text-xs font-semibold text-carbon lg:col-span-2">
+      Vista previa (borrador) · las respuestas se guardan como prueba y no cuentan
+    </div>
+  );
+
   /* ---------- INTRO ---------- */
   if (vista === "intro") {
     return (
       <main className="min-h-dvh bg-beige lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+        {banner}
         <div className="relative overflow-hidden bg-carbon text-beige-light lg:sticky lg:top-0 lg:flex lg:h-dvh lg:items-center">
           <div aria-hidden className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-sage/40 blur-3xl lg:h-[28rem] lg:w-[28rem]" />
           <div aria-hidden className="absolute -bottom-28 -left-20 h-56 w-56 rounded-full bg-gold/25 blur-3xl lg:h-96 lg:w-96" />
@@ -145,8 +156,15 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
               <span className="h-1.5 w-1.5 rounded-full bg-gold" />
               {contenido.marca}
             </p>
+            {contenido.institucional?.nit && <p className="mt-3 text-xs tracking-wide text-beige-dark/60">NIT {contenido.institucional.nit}</p>}
             <h1 className="mt-5 font-heading text-[1.85rem] leading-[1.15] sm:text-4xl lg:text-5xl xl:text-[3.4rem] lg:leading-[1.08]">{contenido.titulo}</h1>
-            <p className="mt-4 text-[0.95rem] leading-relaxed text-beige-dark/90 lg:mt-6 lg:text-lg">{contenido.subtitulo}</p>
+            {contenido.subtitulo && <p className="mt-4 text-[0.95rem] leading-relaxed text-beige-dark/90 lg:mt-6 lg:text-lg">{contenido.subtitulo}</p>}
+            {contenido.intro && (
+              <p className="mt-6 flex items-center gap-2 text-sm text-beige-dark/80">
+                <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+                {preguntas.filter((p) => p.tipo !== "contacto").length} preguntas abiertas · datos de contacto opcionales
+              </p>
+            )}
             {contenido.duracion && (
               <p className="mt-6 flex items-center gap-2 text-sm text-beige-dark/80">
                 <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 text-gold-light" fill="none" stroke="currentColor" strokeWidth="2">
@@ -161,6 +179,21 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
 
         <div className="lg:flex lg:min-h-dvh lg:items-center">
           <div className="mx-auto w-full max-w-xl px-5 py-8 pb-36 space-y-4 lg:px-12 lg:py-16 lg:pb-16">
+            {contenido.intro && (
+              <section className="rounded-2xl border border-beige-dark bg-white p-5 shadow-sm lg:p-7">
+                <div className="space-y-4 leading-relaxed text-carbon-light">
+                  {contenido.intro.map((t, i) => (
+                    <p key={i}>{t}</p>
+                  ))}
+                </div>
+                {contenido.institucional && (
+                  <p className="mt-5 border-t border-beige-dark pt-4 text-sm">
+                    <span className="block font-heading text-lg text-carbon">{contenido.institucional.firmante}</span>
+                    <span className="text-carbon-light">{contenido.institucional.cargo}</span>
+                  </p>
+                )}
+              </section>
+            )}
             {contenido.quienes && <Tarjeta titulo="Quiénes somos" texto={contenido.quienes} />}
             {contenido.busca && <Tarjeta titulo="Qué buscamos conocer" texto={contenido.busca} />}
             {contenido.promesa && (
@@ -171,7 +204,9 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
                 Responder encuesta
                 <Flecha />
               </button>
-              <p className="mt-3 text-center text-sm text-carbon-light">6 pasos · Tus respuestas se guardan si recargas la página</p>
+              <p className="mt-3 text-center text-sm text-carbon-light">
+                {secciones.length} pasos · Tus respuestas se guardan si recargas la página
+              </p>
             </div>
           </div>
         </div>
@@ -198,6 +233,11 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
           </div>
           <h1 className="mt-6 font-heading text-3xl text-carbon">¡Gracias!</h1>
           <p className="mt-4 leading-relaxed text-carbon-light">{contenido.cierre}</p>
+          {fuePrueba && (
+            <p className="mt-6 rounded-xl bg-gold/15 px-4 py-3 text-sm text-gold-dark">
+              Vista previa: esta respuesta se guardó como <strong>prueba</strong> y no cuenta en los resultados.
+            </p>
+          )}
           {contenido.lema && <p className="mt-8 font-heading italic text-sage-dark">{contenido.lema}</p>}
           <p className="mt-2 text-xs uppercase tracking-[0.2em] text-sage">{contenido.marca}</p>
         </div>
@@ -208,6 +248,7 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
   /* ---------- PASOS ---------- */
   return (
     <main className="min-h-dvh bg-beige">
+      {banner}
       <div ref={arriba} />
 
       {/* Escritorio: panel lateral fijo con los pasos */}
@@ -304,10 +345,11 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
           Paso {paso + 1} de {secciones.length}
         </p>
         <h2 className="font-heading text-2xl text-carbon lg:mt-2 lg:text-4xl">{seccion.titulo}</h2>
+        {seccion.indicacion && <p className="mt-2 text-sm leading-relaxed text-carbon-light lg:text-base">{seccion.indicacion}</p>}
 
         {seccion.mostrarPropuesta && contenido.propuesta && (
           <section className="mt-5 rounded-2xl bg-carbon p-5 text-beige-light shadow-xl shadow-carbon/10 lg:mt-8 lg:p-8">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">La propuesta que queremos validar</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">Nuestra propuesta de valor</p>
             <p className="mt-3 text-[0.95rem] leading-relaxed text-beige-dark/95 lg:text-lg lg:leading-relaxed">{contenido.propuesta}</p>
             {contenido.promesa && (
               <p className="mt-4 border-l-2 border-gold pl-3 font-heading text-lg italic text-white lg:text-2xl">{contenido.promesa}</p>
@@ -329,6 +371,8 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
                 setAutoriza(v);
                 set(p.codigo, r[p.codigo]);
               }}
+              autorizaInfo={autorizaInfo}
+              setAutorizaInfo={setAutorizaInfo}
               privacidad={contenido.privacidad}
             />
           ))}
@@ -399,10 +443,28 @@ type CampoProps = {
   error?: string;
   autoriza: boolean;
   setAutoriza: (v: boolean) => void;
+  autorizaInfo: boolean;
+  setAutorizaInfo: (v: boolean) => void;
   privacidad: ContenidoEncuesta["privacidad"];
 };
 
-function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, privacidad }: CampoProps) {
+function Casilla({ activo, onChange, texto }: { activo: boolean; onChange: (v: boolean) => void; texto: string }) {
+  return (
+    <label className={`opcion items-start ${activo ? "opcion-activa" : ""}`}>
+      <input type="checkbox" checked={activo} onChange={(e) => onChange(e.target.checked)} className="sr-only" />
+      <span className={`check mt-0.5 ${activo ? "check-activo" : ""}`} aria-hidden>
+        {activo && (
+          <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3.5">
+            <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        )}
+      </span>
+      <span className="flex-1 text-sm">{texto}</span>
+    </label>
+  );
+}
+
+function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, autorizaInfo, setAutorizaInfo, privacidad }: CampoProps) {
   const otro = valorOtro(p);
   const v = r[p.codigo];
   const idError = `err-${p.codigo}`;
@@ -431,9 +493,11 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, privacidad 
     >
       <legend className="sr-only">{p.enunciado}</legend>
       <div className="flex gap-3">
-        <span className="mt-0.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-sage/12 text-xs font-semibold text-sage-dark tabular-nums">
-          {n}
-        </span>
+        {p.tipo !== "contacto" && (
+          <span className="mt-0.5 flex h-6 min-w-6 items-center justify-center rounded-full bg-sage/12 text-xs font-semibold text-sage-dark tabular-nums">
+            {n}
+          </span>
+        )}
         <div className="flex-1">
           <p className="font-medium leading-snug text-carbon lg:text-lg" aria-hidden>
             {p.enunciado}
@@ -532,48 +596,64 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, privacidad 
 
         {p.tipo === "contacto" && (
           <div className="space-y-3">
-            <div className="grid gap-3 lg:grid-cols-2">
-            {(p.config.campos ?? []).map((c, ci) => {
+            {(() => {
               const obj = (v && typeof v === "object" && !Array.isArray(v) ? v : {}) as Record<string, string>;
-              return (
-                <label key={c.clave} className={`block ${ci === 0 ? "lg:col-span-2" : ""}`}>
-                  <span className="mb-1 block text-sm font-medium text-carbon-light">{c.etiqueta}</span>
-                  <input
-                    type={c.tipo}
-                    inputMode={c.tipo === "tel" ? "tel" : c.tipo === "email" ? "email" : undefined}
-                    autoComplete={c.autocomplete}
-                    value={obj[c.clave] ?? ""}
-                    onChange={(e) => set(p.codigo, { ...obj, [c.clave]: e.target.value })}
-                    maxLength={200}
-                    className="campo"
-                  />
-                </label>
+              const aviso = (
+                <div key="aviso" className="rounded-xl bg-beige p-4 text-sm leading-relaxed text-carbon-light">
+                  <p className="font-semibold text-carbon">Aviso de tratamiento de datos</p>
+                  {privacidad.responsable && (
+                    <p className="mt-1">
+                      Responsable: {privacidad.responsable}
+                      {privacidad.correo && (
+                        <>
+                          {" · "}
+                          <a className="underline decoration-sage/50 underline-offset-2" href={`mailto:${privacidad.correo}`}>
+                            {privacidad.correo}
+                          </a>
+                        </>
+                      )}
+                    </p>
+                  )}
+                  <p className="mt-2">{privacidad.texto}</p>
+                </div>
               );
-            })}
-            </div>
-
-            <div className="rounded-xl bg-beige p-4 text-sm leading-relaxed text-carbon-light">
-              <p className="font-semibold text-carbon">Aviso de privacidad</p>
-              <p className="mt-1">
-                Responsable: {privacidad.responsable} ·{" "}
-                <a className="underline decoration-sage/50 underline-offset-2" href={`mailto:${privacidad.correo}`}>
-                  {privacidad.correo}
-                </a>
-              </p>
-              <p className="mt-2">{privacidad.texto}</p>
-            </div>
-
-            <label className={`opcion items-start ${autoriza ? "opcion-activa" : ""}`}>
-              <input type="checkbox" checked={autoriza} onChange={(e) => setAutoriza(e.target.checked)} className="sr-only" />
-              <span className={`check mt-0.5 ${autoriza ? "check-activo" : ""}`} aria-hidden>
-                {autoriza && (
-                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3.5">
-                    <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                )}
-              </span>
-              <span className="flex-1 text-sm">{privacidad.consentimiento}</span>
-            </label>
+              const campos = (
+                <div key="campos" className="grid gap-3 lg:grid-cols-2 animate-fade-in">
+                  {(p.config.campos ?? []).map((c, ci) => (
+                    <label key={c.clave} className={`block ${!p.config.requiereAutorizacion && ci === 0 ? "lg:col-span-2" : ""}`}>
+                      <span className="mb-1 block text-sm font-medium text-carbon-light">{c.etiqueta}</span>
+                      <input
+                        type={c.tipo}
+                        inputMode={c.tipo === "tel" ? "tel" : c.tipo === "email" ? "email" : undefined}
+                        autoComplete={c.autocomplete}
+                        value={obj[c.clave] ?? ""}
+                        onChange={(e) => set(p.codigo, { ...obj, [c.clave]: e.target.value })}
+                        maxLength={200}
+                        className="campo"
+                      />
+                    </label>
+                  ))}
+                </div>
+              );
+              const consentimiento = (
+                <Casilla key="ok" activo={autoriza} onChange={setAutoriza} texto={privacidad.consentimiento} />
+              );
+              if (!p.config.requiereAutorizacion) return [campos, aviso, consentimiento];
+              // Primero el aviso y la autorización expresa; los campos aparecen solo si autoriza.
+              return [
+                aviso,
+                consentimiento,
+                autoriza && campos,
+                autoriza && privacidad.consentimientoInfo && (
+                  <Casilla key="info" activo={autorizaInfo} onChange={setAutorizaInfo} texto={privacidad.consentimientoInfo} />
+                ),
+                !autoriza && (
+                  <p key="sin" className="text-sm text-carbon-light">
+                    Si no autorizas, puedes enviar tus respuestas sin dejar datos de contacto.
+                  </p>
+                ),
+              ];
+            })()}
           </div>
         )}
       </div>

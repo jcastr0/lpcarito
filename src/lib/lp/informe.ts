@@ -148,3 +148,59 @@ export function armarInforme(contenido: ContenidoEncuesta, preguntas: Pregunta[]
     diapositivas,
   };
 }
+
+/* ===== Informe "mentoria" (5 diapositivas de la bitácora) ===== */
+import type { Encuesta } from "./tipos";
+import type { DatosMentoria } from "@/components/lp/InformeMentoria";
+import { resolverContenido } from "./plantilla";
+
+const MOTIVOS: Record<string, string> = { prueba: "pruebas", duplicado: "duplicados", no_cliente: "no clientes", otro: "otros" };
+
+export function armarMentoria(
+  encuesta: Encuesta,
+  preguntas: Pregunta[],
+  filas: { created_at: string; valida: boolean; motivo_invalida: string | null; id: string }[],
+  destacados: { pregunta_codigo: string; extracto: string; explicacion: string }[],
+  base: string,
+): DatosMentoria {
+  const c = resolverContenido(encuesta.contenido);
+  const validas = filas.filter((f) => f.valida).sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const excl = new Map<string, number>();
+  for (const f of filas) if (!f.valida) excl.set(f.motivo_invalida ?? "otro", (excl.get(f.motivo_invalida ?? "otro") ?? 0) + 1);
+
+  const dias = new Map<string, number>();
+  for (const f of validas) {
+    const d = new Date(f.created_at).toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
+    dias.set(d, (dias.get(d) ?? 0) + 1);
+  }
+  const porDia: { dia: string; n: number }[] = [];
+  const ks = [...dias.keys()];
+  if (ks.length) {
+    for (let d = new Date(`${ks[0]}T12:00:00`); d <= new Date(`${ks.at(-1)}T12:00:00`); d = new Date(d.getTime() + 86_400_000)) {
+      const k = d.toISOString().slice(0, 10);
+      porDia.push({ dia: k, n: dias.get(k) ?? 0 });
+    }
+  }
+  const tema = (codigo: string) => preguntas.find((p) => p.codigo === codigo)?.config.tema ?? "";
+  const seccion = c.secciones.find((s) => s.mostrarPropuesta);
+
+  return {
+    marca: c.marca,
+    titulo: c.titulo,
+    nit: c.institucional?.nit,
+    intro: c.intro ?? [],
+    firmante: c.institucional ? { nombre: c.institucional.firmante, cargo: c.institucional.cargo } : undefined,
+    propuesta: c.propuesta ?? "",
+    indicacion: seccion?.indicacion,
+    preguntas: preguntas.filter((p) => p.tipo === "abierta").map((p) => ({ tema: p.config.tema ?? "", enunciado: p.enunciado })),
+    enlace: `${base}/e/${encuesta.slug}`,
+    diligenciaron: filas.length,
+    validas: validas.length,
+    meta: 20,
+    excluidas: [...excl].map(([m, n]) => ({ motivo: MOTIVOS[m] ?? m, n })),
+    porDia,
+    destacados: destacados.map((d) => ({ tema: tema(d.pregunta_codigo), extracto: d.extracto, explicacion: d.explicacion })),
+    propuestaFinal: encuesta.propuesta_final ?? null,
+    aportesFinal: encuesta.propuesta_final_aportes ?? null,
+  };
+}

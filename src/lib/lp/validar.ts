@@ -49,6 +49,7 @@ export function errorPregunta(p: Pregunta, r: Respuestas, autoriza?: boolean): s
       return null;
     }
     case "contacto": {
+      if (p.config.requiereAutorizacion && !autoriza) return null;
       if (!hayContacto(p, r)) return null;
       const obj = v as Record<string, string>;
       for (const c of p.config.campos ?? []) {
@@ -87,7 +88,7 @@ export function limpiarRespuestas(
       if (otro && lista.includes(otro) && texto(r[claveOtro(p.codigo)])) datos[claveOtro(p.codigo)] = texto(r[claveOtro(p.codigo)]);
     } else if (p.tipo === "abierta") {
       if (texto(v)) datos[p.codigo] = texto(v);
-    } else if (p.tipo === "contacto" && hayContacto(p, r)) {
+    } else if (p.tipo === "contacto" && hayContacto(p, r) && (!p.config.requiereAutorizacion || autoriza)) {
       conContacto = true;
       const obj = v as Record<string, string>;
       const limpio: Record<string, string> = {};

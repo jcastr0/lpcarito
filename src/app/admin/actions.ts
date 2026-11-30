@@ -139,3 +139,90 @@ export async function configurarInforme(form: FormData) {
   await db().from("lp02").update(cambios).eq("id", id);
   revalidatePath(`/admin/encuestas/${id}`);
 }
+
+const MOTIVOS = ["prueba", "duplicado", "no_cliente", "otro"];
+const texto = (f: FormData, k: string, max = 4000) => String(f.get(k) ?? "").trim().slice(0, max);
+
+/** Marca una respuesta como válida o no válida (prueba, duplicado, no es cliente, otro). */
+export async function marcarValidez(form: FormData) {
+  await requerirSesion();
+  const id = texto(form, "id");
+  const encuestaId = texto(form, "encuesta_id");
+  const motivo = texto(form, "motivo");
+  const valida = motivo === "valida";
+  if (!valida && !MOTIVOS.includes(motivo)) return;
+  await db()
+    .from("lp04")
+    .update({ valida, motivo_invalida: valida ? null : motivo })
+    .eq("id", id)
+    .eq("encuesta_id", encuestaId);
+  revalidatePath(`/admin/encuestas/${encuestaId}`);
+}
+
+/** Crea o actualiza un aporte destacado (extracto anonimizado + por qué aporta). */
+export async function guardarDestacado(form: FormData) {
+  await requerirSesion();
+  const encuestaId = texto(form, "encuesta_id");
+  const id = texto(form, "id");
+  const extracto = texto(form, "extracto", 1500);
+  const explicacion = texto(form, "explicacion", 1500);
+  if (!extracto) return;
+  if (id) {
+    await db().from("lp05").update({ extracto, explicacion, updated_at: new Date().toISOString() }).eq("id", id).eq("encuesta_id", encuestaId);
+  } else {
+    const { count } = await db().from("lp05").select("id", { count: "exact", head: true }).eq("encuesta_id", encuestaId);
+    await db().from("lp05").insert({
+      encuesta_id: encuestaId,
+      respuesta_id: texto(form, "respuesta_id"),
+      pregunta_codigo: texto(form, "pregunta_codigo", 80),
+      extracto,
+      explicacion,
+      orden: (count ?? 0) + 1,
+    });
+  }
+  revalidatePath(`/admin/encuestas/${encuestaId}`);
+}
+
+export async function borrarDestacado(form: FormData) {
+  await requerirSesion();
+  const encuestaId = texto(form, "encuesta_id");
+  await db().from("lp05").delete().eq("id", texto(form, "id")).eq("encuesta_id", encuestaId);
+  revalidatePath(`/admin/encuestas/${encuestaId}`);
+}
+
+/** Propuesta de valor final: la escribe la emprendedora (sin IA). Aquí solo se guarda. */
+export async function guardarPropuestaFinal(form: FormData) {
+  await requerirSesion();
+  const id = texto(form, "id");
+  await db()
+    .from("lp02")
+    .update({
+      propuesta_final: texto(form, "propuesta_final", 3000) || null,
+      propuesta_final_aportes: texto(form, "propuesta_final_aportes", 3000) || null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id);
+  revalidatePath(`/admin/encuestas/${id}`);
+}
+
+/** Datos institucionales que se muestran en la encuesta (NIT, razón social, firmante, canales). */
+export async function guardarInstitucional(form: FormData) {
+  await requerirSesion();
+  const id = texto(form, "id");
+  const { data } = await db().from("lp02").select("contenido").eq("id", id).maybeSingle();
+  if (!data?.contenido?.institucional) return;
+  const inst = {
+    razonSocial: texto(form, "razonSocial", 200),
+    nit: texto(form, "nit", 40),
+    firmante: texto(form, "firmante", 120),
+    cargo: texto(form, "cargo", 120),
+    correo: texto(form, "correo", 200),
+    telefono: texto(form, "telefono", 60),
+    politica: texto(form, "politica", 300),
+  };
+  await db()
+    .from("lp02")
+    .update({ contenido: { ...data.contenido, institucional: inst }, updated_at: new Date().toISOString() })
+    .eq("id", id);
+  revalidatePath(`/admin/encuestas/${id}`);
+}

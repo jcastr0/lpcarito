@@ -24,10 +24,14 @@ export type Pregunta = {
     excluyente?: string;
     positivas?: string[];
     campos?: CampoContacto[];
+    /** Tema de análisis (agrupa respuestas abiertas en el informe). */
+    tema?: string;
+    /** Contacto: los campos solo se muestran/guardan si la persona autoriza primero. */
+    requiereAutorizacion?: boolean;
   };
 };
 
-export type Seccion = { id: string; titulo: string; mostrarPropuesta?: boolean };
+export type Seccion = { id: string; titulo: string; mostrarPropuesta?: boolean; indicacion?: string };
 
 export type Criterio =
   | { tipo: "pctAlto"; codigo: string; umbral: number; texto: string }
@@ -35,18 +39,33 @@ export type Criterio =
   | { tipo: "opcionMax"; codigo: string; valor: string; umbral: number; texto: string }
   | { tipo: "minRespuestas"; umbral: number; texto: string };
 
+export type Institucional = {
+  razonSocial: string;
+  nit: string;
+  firmante: string;
+  cargo: string;
+  correo: string;
+  telefono: string;
+  politica?: string;
+};
+
 export type ContenidoEncuesta = {
+  version?: number;
+  /** "graficas" (preguntas cerradas, por defecto) o "mentoria" (5 diapositivas de la bitácora). */
+  informe?: "graficas" | "mentoria";
+  institucional?: Institucional;
+  intro?: string[];
   marca: string;
   lema?: string;
   titulo: string;
-  subtitulo: string;
+  subtitulo?: string;
   duracion?: string;
   quienes?: string;
   busca?: string;
   propuesta?: string;
   promesa?: string;
   cierre: string;
-  privacidad: { responsable: string; correo: string; texto: string; consentimiento: string };
+  privacidad: { responsable?: string; correo?: string; texto: string; consentimiento: string; consentimientoInfo?: string };
   secciones: Seccion[];
   whatsapp?: string;
   criterios?: Criterio[];
@@ -65,6 +84,8 @@ export type Encuesta = {
   created_at: string;
   informe_token?: string | null;
   informe_publico?: boolean;
+  propuesta_final?: string | null;
+  propuesta_final_aportes?: string | null;
 };
 
 /** Respuestas del formulario: valor único, lista (múltiple), texto u objeto de contacto. */

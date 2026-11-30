@@ -1,0 +1,168 @@
+// Presentación de resultados para la mentoría (máx. 5 diapositivas, según la bitácora).
+// Solo datos agregados y extractos anonimizados: NUNCA nombres, correos ni teléfonos.
+import Presentacion, { Diapositiva } from "./Presentacion";
+
+export type DatosMentoria = {
+  marca: string;
+  titulo: string;
+  nit?: string;
+  intro: string[];
+  firmante?: { nombre: string; cargo: string };
+  propuesta: string;
+  indicacion?: string;
+  preguntas: { tema: string; enunciado: string }[];
+  enlace: string;
+  diligenciaron: number;
+  validas: number;
+  meta: number;
+  excluidas: { motivo: string; n: number }[];
+  porDia: { dia: string; n: number }[];
+  destacados: { tema: string; extracto: string; explicacion: string }[];
+  propuestaFinal: string | null;
+  aportesFinal: string | null;
+};
+
+const diaCorto = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("es-CO", { day: "numeric", month: "short" });
+const TOTAL = 5;
+
+export default function InformeMentoria({ d, volver }: { d: DatosMentoria; volver?: { href: string; texto: string } }) {
+  const maxDia = Math.max(1, ...d.porDia.map((x) => x.n));
+  const pct = Math.min(100, Math.round((d.validas / d.meta) * 100));
+
+  return (
+    <Presentacion marca={d.marca} volver={volver}>
+      {/* 1. Instrumento */}
+      <Diapositiva i={0} titulo="Instrumento de validación" marca={d.marca} total={TOTAL}>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-10">
+          {/* Réplica del encabezado del formulario */}
+          <div className="overflow-hidden rounded-2xl border border-beige-dark bg-white shadow-xl shadow-carbon/5">
+            <div className="bg-carbon px-6 py-6 text-beige-light">
+              <p className="text-xs font-medium tracking-wide text-gold-light">{d.marca}</p>
+              {d.nit && <p className="mt-1 text-[11px] text-beige-dark/60">NIT {d.nit}</p>}
+              <p className="mt-3 font-heading text-2xl leading-tight text-white lg:text-3xl">{d.titulo}</p>
+            </div>
+            <div className="space-y-3 px-6 py-5 text-sm leading-relaxed text-carbon-light">
+              {d.intro.map((t, i) => (
+                <p key={i}>{t}</p>
+              ))}
+              {d.firmante && (
+                <p className="border-t border-beige-dark pt-3">
+                  <span className="font-heading text-base text-carbon">{d.firmante.nombre}</span> · {d.firmante.cargo}
+                </p>
+              )}
+            </div>
+          </div>
+          <div className="flex flex-col justify-center gap-5">
+            <div className="rounded-2xl bg-carbon p-6 text-beige-light">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">Propuesta de valor evaluada</p>
+              <p className="mt-3 text-sm leading-relaxed text-beige-dark/90 lg:text-base">{d.propuesta}</p>
+            </div>
+            <div className="rounded-2xl border border-beige-dark bg-white p-5">
+              <p className="text-xs text-carbon-light">Enlace para responder</p>
+              <p className="mt-1 break-all font-mono text-sm text-sage-dark">{d.enlace}</p>
+              <p className="mt-2 text-xs text-carbon-light">Formulario en línea, adaptado a celular · contacto opcional con autorización expresa (Ley 1581 de 2012)</p>
+            </div>
+          </div>
+        </div>
+      </Diapositiva>
+
+      {/* 2. Preguntas */}
+      <Diapositiva i={1} titulo="Cinco preguntas abiertas" marca={d.marca} total={TOTAL}>
+        {d.indicacion && <p className="-mt-3 mb-6 text-carbon-light lg:text-lg">{d.indicacion}</p>}
+        <ol className="grid gap-4 lg:grid-cols-2">
+          {d.preguntas.map((p, i) => (
+            <li key={i} className={`flex gap-4 rounded-2xl border border-beige-dark bg-white p-5 lg:p-6 ${i === 4 ? "lg:col-span-2" : ""}`}>
+              <span className="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-sage font-heading text-lg text-white">{i + 1}</span>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-sage">{p.tema}</p>
+                <p className="mt-1 leading-snug text-carbon lg:text-lg">{p.enunciado}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </Diapositiva>
+
+      {/* 3. Participación */}
+      <Diapositiva i={2} titulo="Participación" marca={d.marca} total={TOTAL}>
+        <div className="grid gap-6 lg:grid-cols-3">
+          <div className="rounded-3xl bg-carbon p-7 text-beige-light lg:col-span-1">
+            <p className="text-sm text-beige-dark/70">Respuestas válidas</p>
+            <p className="mt-1 font-poppins text-7xl font-semibold text-white">{d.validas}</p>
+            <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/10">
+              <div className="h-full rounded-full bg-gradient-to-r from-sage-light to-gold" style={{ width: `${pct}%` }} />
+            </div>
+            <p className="mt-2 text-sm text-beige-dark/70">Meta: al menos {d.meta} clientes reales</p>
+          </div>
+          <div className="space-y-4 lg:col-span-2">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-2xl border border-beige-dark bg-white p-5">
+                <p className="text-sm text-carbon-light">Personas que diligenciaron el formulario</p>
+                <p className="mt-1 font-poppins text-5xl font-semibold text-carbon">{d.diligenciaron}</p>
+              </div>
+              <div className="rounded-2xl border border-beige-dark bg-white p-5">
+                <p className="text-sm text-carbon-light">Excluidas del conteo</p>
+                <p className="mt-1 font-poppins text-5xl font-semibold text-carbon">{d.diligenciaron - d.validas}</p>
+                {d.excluidas.length > 0 && (
+                  <p className="mt-2 text-xs text-carbon-light">{d.excluidas.map((x) => `${x.motivo}: ${x.n}`).join(" · ")}</p>
+                )}
+              </div>
+            </div>
+            {d.porDia.length > 1 && (
+              <div className="rounded-2xl border border-beige-dark bg-white p-5">
+                <p className="text-sm text-carbon-light">Respuestas válidas por día</p>
+                <div className="mt-3 flex h-28 items-end gap-[2px]" role="img" aria-label={d.porDia.map((x) => `${diaCorto(x.dia)}: ${x.n}`).join(", ")}>
+                  {d.porDia.map((x) => (
+                    <div key={x.dia} className="flex h-full flex-1 flex-col justify-end" title={`${diaCorto(x.dia)}: ${x.n}`}>
+                      <div className="w-full rounded-t-[4px] bg-sage" style={{ height: `${(x.n / maxDia) * 100}%`, minHeight: x.n ? 3 : 0 }} />
+                    </div>
+                  ))}
+                </div>
+                <div className="mt-1 flex justify-between text-[11px] text-carbon-light">
+                  <span>{diaCorto(d.porDia[0].dia)}</span>
+                  <span>{diaCorto(d.porDia.at(-1)!.dia)}</span>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </Diapositiva>
+
+      {/* 4. Respuestas destacadas */}
+      <Diapositiva i={3} titulo="Respuestas destacadas" marca={d.marca} total={TOTAL}>
+        {d.destacados.length ? (
+          <div className="grid gap-4 lg:grid-cols-2">
+            {d.destacados.map((x, i) => (
+              <article key={i} className="break-inside-avoid rounded-2xl border border-beige-dark bg-white p-5 lg:p-6">
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-sage">{x.tema}</p>
+                <blockquote className="mt-2 border-l-2 border-gold pl-4 font-heading text-lg italic leading-snug text-carbon lg:text-xl">“{x.extracto}”</blockquote>
+                {x.explicacion && <p className="mt-3 text-sm leading-relaxed text-carbon-light">{x.explicacion}</p>}
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="rounded-2xl border border-dashed border-beige-dark p-8 text-center text-carbon-light">
+            Aún no se han seleccionado respuestas destacadas.
+          </p>
+        )}
+        <p className="mt-5 text-xs text-carbon-light">Extractos anonimizados: se omiten nombres, correos, teléfonos y detalles que identifiquen a las personas.</p>
+      </Diapositiva>
+
+      {/* 5. Propuesta validada */}
+      <Diapositiva i={4} titulo="Propuesta de valor validada" marca={d.marca} total={TOTAL} oscuro>
+        {d.propuestaFinal ? (
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <p className="font-heading text-2xl leading-snug text-white lg:text-[2.1rem] lg:leading-tight">{d.propuestaFinal}</p>
+            {d.aportesFinal && (
+              <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
+                <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">Aportes que motivaron los ajustes</p>
+                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-beige-dark/90">{d.aportesFinal}</p>
+              </div>
+            )}
+          </div>
+        ) : (
+          <p className="text-lg text-beige-dark/80">Pendiente: la emprendedora redactará la propuesta final a partir de las respuestas.</p>
+        )}
+      </Diapositiva>
+    </Presentacion>
+  );
+}
