@@ -7,6 +7,7 @@ export type CampoContacto = {
   etiqueta: string;
   tipo: "text" | "email" | "tel";
   autocomplete?: string;
+  obligatorio?: boolean;
 };
 
 export type Pregunta = {

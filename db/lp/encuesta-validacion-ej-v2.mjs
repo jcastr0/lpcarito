@@ -61,10 +61,10 @@ export const encuestaV2 = {
       config: {
         requiereAutorizacion: true,
         campos: [
-          { clave: "nombres", etiqueta: "Nombres", tipo: "text", autocomplete: "given-name" },
-          { clave: "apellidos", etiqueta: "Apellidos", tipo: "text", autocomplete: "family-name" },
+          { clave: "nombres", etiqueta: "Nombres", tipo: "text", autocomplete: "given-name", obligatorio: true },
+          { clave: "apellidos", etiqueta: "Apellidos", tipo: "text", autocomplete: "family-name", obligatorio: true },
           { clave: "correo", etiqueta: "Correo electrónico", tipo: "email", autocomplete: "email" },
-          { clave: "whatsapp", etiqueta: "Número de WhatsApp", tipo: "tel", autocomplete: "tel" },
+          { clave: "whatsapp", etiqueta: "Número de WhatsApp", tipo: "tel", autocomplete: "tel", obligatorio: true },
         ],
       },
     },

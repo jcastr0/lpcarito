@@ -49,14 +49,25 @@ export function errorPregunta(p: Pregunta, r: Respuestas, autoriza?: boolean): s
       return null;
     }
     case "contacto": {
-      if (p.config.requiereAutorizacion && !autoriza) return null;
+      const campos = p.config.campos ?? [];
+      const obligatorios = campos.filter((c) => c.obligatorio);
+      if (p.config.requiereAutorizacion && !autoriza) {
+        return obligatorios.length ? "Para continuar, acepta la Política de tratamiento de datos." : null;
+      }
+      const obj = (v && typeof v === "object" && !Array.isArray(v) ? v : {}) as Record<string, string>;
+      const faltan = obligatorios.filter((c) => !texto(obj[c.clave])).map((c) => c.etiqueta);
+      if (faltan.length) return `Completa: ${faltan.join(", ")}.`;
       if (!hayContacto(p, r)) return null;
-      const obj = v as Record<string, string>;
       for (const c of p.config.campos ?? []) {
         if (texto(obj[c.clave]).length > MAX_CONTACTO) return `${c.etiqueta}: demasiado largo.`;
       }
       const correo = texto(obj.correo);
       if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return "Revisa el correo electrónico.";
+      const telefono = campos.find((c) => c.tipo === "tel");
+      if (telefono && texto(obj[telefono.clave])) {
+        const digitos = texto(obj[telefono.clave]).replace(/\D/g, "").length;
+        if (digitos < 7 || digitos > 15) return `Revisa el ${telefono.etiqueta.charAt(0).toLowerCase()}${telefono.etiqueta.slice(1)}.`;
+      }
       if (!autoriza) return "Para dejar tus datos, marca la autorización de tratamiento de datos.";
       return null;
     }

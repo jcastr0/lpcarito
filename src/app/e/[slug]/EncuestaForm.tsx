@@ -687,11 +687,16 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, autorizaInf
                 <div key="campos" className="grid gap-3 lg:grid-cols-2 animate-fade-in">
                   {(p.config.campos ?? []).map((c, ci) => (
                     <label key={c.clave} className={`block ${!p.config.requiereAutorizacion && ci === 0 ? "lg:col-span-2" : ""}`}>
-                      <span className="mb-1 block text-sm font-medium text-carbon-light">{c.etiqueta}</span>
+                      <span className="mb-1 block text-sm font-medium text-carbon-light">
+                        {c.etiqueta}
+                        {c.obligatorio && <span className="text-gold-dark"> *</span>}
+                      </span>
                       <input
                         type={c.tipo}
                         inputMode={c.tipo === "tel" ? "tel" : c.tipo === "email" ? "email" : undefined}
                         autoComplete={c.autocomplete}
+                        required={c.obligatorio}
+                        aria-required={c.obligatorio || undefined}
                         value={obj[c.clave] ?? ""}
                         onChange={(e) => set(p.codigo, { ...obj, [c.clave]: e.target.value })}
                         maxLength={200}
