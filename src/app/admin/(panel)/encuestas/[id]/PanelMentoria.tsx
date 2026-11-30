@@ -383,17 +383,14 @@ export default function PanelMentoria({ encuesta, preguntas, filas, destacados, 
               );
             })}
             <label className="block md:col-span-2">
-              <span className="text-sm font-medium text-carbon">Ciudad y dirección de domicilio (opcional, aparece en la política)</span>
-              <input name="domicilio" defaultValue={encuesta.contenido.institucional.domicilio ?? ""} className="campo mt-1" placeholder="Ej.: Santa Marta, Magdalena" />
-            </label>
-            <label className="block md:col-span-2">
               <span className="text-sm font-medium text-carbon">Enlace a una política propia (opcional)</span>
               <input name="politica" defaultValue={encuesta.contenido.institucional.politica ?? ""} className="campo mt-1" placeholder="https://…" />
               <span className="mt-1 block text-xs text-carbon-light">
-                Si lo dejas vacío, la encuesta enlaza a la política generada con estos datos:{" "}
-                <a href={`/e/${encuesta.slug}/politica`} target="_blank" rel="noopener" className="text-sage-dark underline">
-                  ver política
-                </a>
+                Si lo dejas vacío, la encuesta enlaza a la{" "}
+                <a href="/politica-de-datos" target="_blank" rel="noopener" className="text-sage-dark underline">
+                  política general
+                </a>{" "}
+                (se edita en «Datos», arriba).
               </span>
             </label>
           </div>

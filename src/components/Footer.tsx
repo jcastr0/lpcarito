@@ -52,6 +52,10 @@ export default function Footer() {
           <p className="text-xs text-white/45">
             © {new Date().getFullYear()} Leidy Carolina Granados Celis. Todos los
             derechos reservados.
+            {" · "}
+            <a href="/politica-de-datos" className="underline decoration-white/20 underline-offset-2 hover:text-sage-light">
+              Política de tratamiento de datos
+            </a>
           </p>
           <a
             href="https://www.instagram.com/elvlogdecarito"

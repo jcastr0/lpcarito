@@ -218,7 +218,6 @@ export async function guardarInstitucional(form: FormData) {
     cargo: texto(form, "cargo", 120),
     correo: texto(form, "correo", 200),
     telefono: texto(form, "telefono", 60),
-    domicilio: texto(form, "domicilio", 200),
     politica: texto(form, "politica", 300),
   };
   await db()
@@ -226,4 +225,21 @@ export async function guardarInstitucional(form: FormData) {
     .update({ contenido: { ...data.contenido, institucional: inst }, updated_at: new Date().toISOString() })
     .eq("id", id);
   revalidatePath(`/admin/encuestas/${id}`);
+}
+
+export async function guardarResponsable(form: FormData) {
+  await requerirSesion();
+  const valor = {
+    nombre: texto(form, "nombre", 200),
+    nombreComercial: texto(form, "nombreComercial", 200),
+    nit: texto(form, "nit", 40),
+    correo: texto(form, "correo", 200),
+    telefono: texto(form, "telefono", 60),
+    domicilio: texto(form, "domicilio", 200),
+    vigencia: /^\d{4}-\d{2}-\d{2}$/.test(texto(form, "vigencia", 10)) ? texto(form, "vigencia", 10) : new Date().toISOString().slice(0, 10),
+  };
+  await db().from("lp06").upsert({ clave: "responsable", valor, updated_at: new Date().toISOString() });
+  revalidatePath("/admin/responsable");
+  revalidatePath("/politica-de-datos");
+  redirect("/admin/responsable?ok=1");
 }

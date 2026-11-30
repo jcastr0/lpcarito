@@ -46,8 +46,6 @@ export type Institucional = {
   cargo: string;
   correo: string;
   telefono: string;
-  /** Ciudad y dirección de domicilio (opcional, aparece en la política). */
-  domicilio?: string;
   politica?: string;
 };
 
@@ -93,3 +91,15 @@ export type Encuesta = {
 /** Respuestas del formulario: valor único, lista (múltiple), texto u objeto de contacto. */
 export type Valor = string | string[] | Record<string, string>;
 export type Respuestas = Record<string, Valor | undefined>;
+
+/** Responsable del tratamiento de datos (lp06, clave 'responsable'). */
+export type Responsable = {
+  nombre: string;
+  nombreComercial: string;
+  nit: string;
+  correo: string;
+  telefono: string;
+  domicilio?: string;
+  /** Fecha de entrada en vigencia de la política (AAAA-MM-DD). */
+  vigencia: string;
+};

@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { Encuesta, Pregunta } from "./tipos";
+import type { Encuesta, Pregunta, Responsable } from "./tipos";
 
 let cliente: SupabaseClient | null = null;
 
@@ -84,4 +84,10 @@ export async function destacadosDe(encuestaId: string): Promise<Destacado[]> {
     .order("created_at");
   if (error) throw error;
   return (data ?? []) as Destacado[];
+}
+
+/** Datos del responsable del tratamiento (política general de datos). */
+export async function responsable(): Promise<Responsable | null> {
+  const { data } = await db().from("lp06").select("valor").eq("clave", "responsable").maybeSingle();
+  return (data?.valor as Responsable | undefined) ?? null;
 }

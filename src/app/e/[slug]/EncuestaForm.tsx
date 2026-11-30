@@ -374,7 +374,7 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
               autorizaInfo={autorizaInfo}
               setAutorizaInfo={setAutorizaInfo}
               privacidad={contenido.privacidad}
-              politicaUrl={contenido.institucional ? contenido.institucional.politica || `/e/${slug}/politica` : undefined}
+              politicaUrl={contenido.institucional ? contenido.institucional.politica || "/politica-de-datos" : undefined}
             />
           ))}
         </div>
