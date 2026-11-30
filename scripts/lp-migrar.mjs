@@ -1,6 +1,6 @@
 // Ejecuta el esquema lp (idempotente) y siembra la encuesta de validación si no existe.
 // Uso: npm run lp:migrar
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import dotenv from "dotenv";
@@ -21,7 +21,11 @@ await cliente.connect();
 
 try {
   await cliente.query("begin");
-  await cliente.query(readFileSync(path.join(raiz, "db/lp/001_schema.sql"), "utf8"));
+  const sqls = readdirSync(path.join(raiz, "db/lp")).filter((f) => f.endsWith(".sql")).sort();
+  for (const f of sqls) {
+    await cliente.query(readFileSync(path.join(raiz, "db/lp", f), "utf8"));
+    console.log(`SQL aplicado: ${f}`);
+  }
 
   const existe = await cliente.query("select id from public.lp02 where codigo = $1", [encuesta.codigo]);
   if (existe.rowCount) {

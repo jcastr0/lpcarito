@@ -8,8 +8,8 @@ export default function LoginForm() {
   return (
     <form action={accion} className="space-y-4">
       <label className="block">
-        <span className="mb-1 block text-sm font-medium text-carbon-light">Usuario</span>
-        <input name="usuario" required autoComplete="username" autoCapitalize="none" className="campo" />
+        <span className="mb-1 block text-sm font-medium text-carbon-light">Usuario o correo</span>
+        <input name="usuario" required autoComplete="username" autoCapitalize="none" inputMode="email" className="campo" />
       </label>
       <label className="block">
         <span className="mb-1 block text-sm font-medium text-carbon-light">Contraseña</span>

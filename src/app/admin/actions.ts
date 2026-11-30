@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/lp/db";
 import { requerirSesion } from "@/lib/lp/sesion";
-import { COOKIE_SESION, DURACION_SESION_S, firmarSesion } from "@/lib/lp/token";
+import { COOKIE_SESION, DURACION_SESION_S, RUTA_CAMBIAR_CLAVE, firmarSesion, type DatosSesion } from "@/lib/lp/token";
 
 const MAX_INTENTOS = 5;
 const BLOQUEO_MIN = 15;
@@ -19,11 +19,13 @@ export async function iniciarSesion(_: EstadoLogin, form: FormData): Promise<Est
   const usuario = String(form.get("usuario") ?? "").trim().toLowerCase();
   const clave = String(form.get("clave") ?? "");
   if (!usuario || !clave) return { error: "Escribe tu usuario y contraseña." };
+  if (!/^[a-z0-9._@+-]{3,120}$/.test(usuario)) return { error: "Usuario o contraseña incorrectos." };
 
+  // Login por usuario o por correo
   const { data: u } = await db()
     .from("lp01")
-    .select("id, usuario, nombre, password_hash, activo, intentos_fallidos, bloqueado_hasta")
-    .eq("usuario", usuario)
+    .select("id, usuario, nombre, password_hash, activo, intentos_fallidos, bloqueado_hasta, debe_cambiar_clave")
+    .eq(usuario.includes("@") ? "email" : "usuario", usuario)
     .maybeSingle();
 
   if (u?.bloqueado_hasta && new Date(u.bloqueado_hasta) > new Date()) {
@@ -52,7 +54,12 @@ export async function iniciarSesion(_: EstadoLogin, form: FormData): Promise<Est
     .update({ intentos_fallidos: 0, bloqueado_hasta: null, ultimo_acceso: new Date().toISOString() })
     .eq("id", u.id);
 
-  const token = await firmarSesion({ sub: u.id, usr: u.usuario, nom: u.nombre });
+  await guardarCookie({ sub: u.id, usr: u.usuario, nom: u.nombre, cc: !!u.debe_cambiar_clave });
+  redirect(u.debe_cambiar_clave ? RUTA_CAMBIAR_CLAVE : "/admin");
+}
+
+async function guardarCookie(d: DatosSesion) {
+  const token = await firmarSesion(d);
   (await cookies()).set(COOKIE_SESION, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -60,7 +67,32 @@ export async function iniciarSesion(_: EstadoLogin, form: FormData): Promise<Est
     path: "/",
     maxAge: DURACION_SESION_S,
   });
-  redirect("/admin");
+}
+
+export type EstadoCambio = { error?: string };
+
+export async function cambiarClave(_: EstadoCambio, form: FormData): Promise<EstadoCambio> {
+  const s = await requerirSesion({ enCambioClave: true });
+  const actual = String(form.get("actual") ?? "");
+  const nueva = String(form.get("nueva") ?? "");
+  const confirmar = String(form.get("confirmar") ?? "");
+
+  if (nueva.length < 10) return { error: "La nueva contraseña debe tener al menos 10 caracteres." };
+  if (nueva !== confirmar) return { error: "La confirmación no coincide con la nueva contraseña." };
+  if (nueva === actual) return { error: "La nueva contraseña debe ser distinta a la actual." };
+
+  const { data: u } = await db().from("lp01").select("password_hash").eq("id", s.sub).maybeSingle();
+  if (!u || !(await bcrypt.compare(actual, u.password_hash))) return { error: "La contraseña actual no es correcta." };
+
+  const hash = await bcrypt.hash(nueva, 12);
+  const { error } = await db()
+    .from("lp01")
+    .update({ password_hash: hash, debe_cambiar_clave: false, updated_at: new Date().toISOString() })
+    .eq("id", s.sub);
+  if (error) return { error: "No se pudo guardar. Intenta de nuevo." };
+
+  await guardarCookie({ sub: s.sub, usr: s.usr, nom: s.nom, cc: false });
+  redirect("/admin?clave=ok");
 }
 
 export async function cerrarSesion() {

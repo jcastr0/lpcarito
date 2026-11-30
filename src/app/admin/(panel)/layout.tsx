@@ -17,6 +17,13 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           </Link>
           <div className="flex items-center gap-3 text-sm">
             <span className="hidden text-beige-dark/80 sm:inline">{s.nom}</span>
+            <Link href="/admin/cambiar-clave" className="rounded-lg px-2 py-1.5 text-beige-dark/80 hover:bg-white/10" title="Cambiar contraseña">
+              <span className="hidden sm:inline">Contraseña</span>
+              <svg aria-label="Cambiar contraseña" viewBox="0 0 24 24" className="h-5 w-5 sm:hidden" fill="none" stroke="currentColor" strokeWidth="2">
+                <rect x="4" y="10" width="16" height="10" rx="2" />
+                <path d="M8 10V7a4 4 0 0 1 8 0v3" strokeLinecap="round" />
+              </svg>
+            </Link>
             <form action={cerrarSesion}>
               <button className="rounded-lg border border-white/15 px-3 py-1.5 text-beige-dark hover:bg-white/10">Salir</button>
             </form>
