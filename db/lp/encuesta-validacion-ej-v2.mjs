@@ -42,7 +42,7 @@ export const encuestaV2 = {
       {
         id: "contacto",
         titulo: "Tus datos de contacto",
-        indicacion: "Así podremos conocerte y contactarte para el seguimiento de esta encuesta.",
+        indicacion: "Los usaremos para el seguimiento de esta encuesta, según la política que aceptaste.",
       },
       {
         id: "validacion",
