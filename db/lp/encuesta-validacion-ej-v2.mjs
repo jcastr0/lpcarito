@@ -24,8 +24,8 @@ export const encuestaV2 = {
       politica: "",
     },
     intro: [
-      "Hola, soy {firmante}, {cargo}. Gracias por tomarte unos minutos para responder esta encuesta. Queremos fortalecer nuestros servicios de formación y acompañamiento para brindarte la mejor experiencia y generar un mayor impacto en el ecosistema emprendedor.",
-      "Primero te pediremos tus datos de contacto y luego tu opinión sobre nuestra propuesta de valor. Responde con sinceridad, desde tu experiencia: tus aportes nos ayudarán a decidir qué conservar, qué ajustar y qué incorporar para servirte mejor.",
+      "Hola, soy {firmante}, {cargo}, una iniciativa que promueve el desarrollo de capacidades a través de la formación y el acompañamiento. Actualmente, buscamos fortalecer nuestros servicios para responder de manera más pertinente a las necesidades de las personas y organizaciones.",
+      "A continuación, encontrarás nuestra propuesta de valor. Te invito a conocerla y compartir tu opinión con sinceridad, desde tu experiencia y perspectiva. Tus aportes nos ayudarán a identificar qué conservar, qué mejorar y qué incorporar para ofrecer soluciones acordes con tus necesidades. Gracias por ser parte de este proceso.",
     ],
     propuesta:
       "Emprendiendo Juntas diseña soluciones formativas institucionales para organizaciones públicas, privadas y gremiales que buscan fortalecer las capacidades empresariales, comunicativas y digitales de sus colaboradores, afiliados o beneficiarios, mediante programas prácticos, contextualizados y con acompañamiento cercano, que convierten el aprendizaje en herramientas aplicables, autonomía y avances verificables.",
