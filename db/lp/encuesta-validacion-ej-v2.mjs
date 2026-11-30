@@ -24,7 +24,7 @@ export const encuestaV2 = {
     },
     intro: [
       "Hola, soy {firmante}, {cargo}. Gracias por tomarte unos minutos para responder esta encuesta. Queremos fortalecer nuestros servicios de formación y acompañamiento para brindarte la mejor experiencia y generar un mayor impacto en el ecosistema emprendedor.",
-      "A continuación encontrarás nuestra propuesta de valor. Te invito a leerla y a responder con sinceridad, desde tu experiencia; si puedes, cuéntanos ejemplos. Tus aportes nos ayudarán a decidir qué conservar, qué ajustar y qué incorporar para servirte mejor.",
+      "Primero te pediremos tus datos de contacto y luego encontrarás nuestra propuesta de valor. Te invito a leerla y a responder con sinceridad, desde tu experiencia; si puedes, cuéntanos ejemplos. Tus aportes nos ayudarán a decidir qué conservar, qué ajustar y qué incorporar para servirte mejor.",
     ],
     propuesta:
       "Emprendiendo Juntas diseña soluciones formativas institucionales para organizaciones públicas, privadas y gremiales que buscan fortalecer las capacidades empresariales, comunicativas y digitales de sus colaboradores, afiliados o beneficiarios, mediante programas prácticos, contextualizados y con acompañamiento cercano, que convierten el aprendizaje en herramientas aplicables, autonomía y avances verificables.",
@@ -33,37 +33,30 @@ export const encuestaV2 = {
     cierreFirma: "Con cariño, Carolina Granados\nCEO de Emprendiendo Juntas",
     privacidad: {
       texto:
-        "De acuerdo con la Ley 1581 de 2012 de protección de datos personales, {razonSocial}, con NIT {nit}, tratará tus respuestas para mejorar la propuesta de valor de Emprendiendo Juntas. Si decides compartir tus datos de contacto, se usarán según lo que autorices: para hacer seguimiento a esta encuesta y, si así lo eliges, para enviarte información sobre nuestros programas y servicios. Puedes conocer, actualizar y rectificar tus datos, solicitar prueba de tu autorización y pedir su revocación o la supresión de tus datos cuando proceda. Para ejercer estos derechos, comunícate con {correo} y {telefono}.{politica} Si citamos alguna respuesta, lo haremos sin datos que identifiquen a quien la escribió.",
-      consentimiento: "Autorizo de manera previa, expresa e informada a {razonSocial} a tratar mis datos de contacto para hacer seguimiento a esta encuesta, conforme a la Ley 1581 de 2012 y a su Política de tratamiento de datos personales.",
-      consentimientoInfo: "También autorizo que me contacten para enviarme información sobre los programas, servicios y novedades de Emprendiendo Juntas, conforme a la misma ley y política.",
+        "De acuerdo con la Ley 1581 de 2012 de protección de datos personales, {razonSocial}, con NIT {nit}, tratará tus respuestas y tus datos de contacto para mejorar la propuesta de valor de Emprendiendo Juntas y hacer seguimiento a esta encuesta y, solo si marcas la casilla de novedades, para enviarte información sobre programas, servicios y eventos. Puedes conocer, actualizar y rectificar tus datos, solicitar prueba de tu autorización y pedir su revocación o la supresión de tus datos cuando proceda. Para ejercer estos derechos, comunícate con {correo} y {telefono}.{politica} Si citamos alguna respuesta, lo haremos sin datos que identifiquen a quien la escribió.",
+      consentimiento: "He leído y acepto la Política de tratamiento de datos personales de {razonSocial} y autorizo de manera previa, expresa e informada el tratamiento de mis respuestas y mis datos de contacto para esta encuesta y su seguimiento, conforme a la Ley 1581 de 2012.",
+      consentimientoInfo: "Quiero recibir novedades sobre los programas, servicios y eventos de Emprendiendo Juntas.",
     },
     secciones: [
+      {
+        id: "contacto",
+        titulo: "Tus datos de contacto",
+        indicacion: "Así podremos conocerte y contactarte para el seguimiento de esta encuesta.",
+      },
       {
         id: "validacion",
         titulo: "Tu opinión sobre nuestra propuesta de valor",
         mostrarPropuesta: true,
         indicacion: "Lee la propuesta y responde con tus propias palabras. No incluyas datos personales en estas respuestas.",
       },
-      { id: "contacto", titulo: "Sigamos en contacto (opcional)" },
     ],
     whatsapp:
-      "Hola 👋 Soy Carolina Granados, de *Emprendiendo Juntas*.\n\nEstamos mejorando nuestros servicios de formación y acompañamiento, y tu opinión es muy valiosa para nosotras. ¿Me ayudas respondiendo esta encuesta? Son 5 preguntas sobre nuestra propuesta de valor y te toma unos minutos:\n\n{ENLACE}\n\nTus datos de contacto son opcionales. ¡Mil gracias por tu tiempo! 💛",
+      "Hola 👋 Soy Carolina Granados, de *Emprendiendo Juntas*.\n\nEstamos mejorando nuestros servicios de formación y acompañamiento, y tu opinión es muy valiosa para nosotras. ¿Me ayudas respondiendo esta encuesta? Son 5 preguntas sobre nuestra propuesta de valor y te toma unos minutos:\n\n{ENLACE}\n\n¡Mil gracias por tu tiempo! 💛",
   },
   preguntas: [
-    { seccion: "validacion", codigo: "a1_comprension", tipo: "abierta", obligatoria: true, config: { tema: "Alineación con tu experiencia" },
-      enunciado: "¿Consideras que esta propuesta de valor está alineada con brindarte la mejor experiencia y generar un impacto positivo en el ecosistema emprendedor? ¿Por qué?" },
-    { seccion: "validacion", codigo: "a2_necesidad", tipo: "abierta", obligatoria: true, config: { tema: "Necesidades" },
-      enunciado: "¿Qué necesidades tuyas o de tu organización atiende esta propuesta? ¿Hay alguna que todavía no cubra?" },
-    { seccion: "validacion", codigo: "a3_valor", tipo: "abierta", obligatoria: true, config: { tema: "Lo más valioso" },
-      enunciado: "¿Qué es lo que más valoras de esta propuesta o de tu experiencia con Emprendiendo Juntas?" },
-    { seccion: "validacion", codigo: "a4_cambios", tipo: "abierta", obligatoria: true, config: { tema: "Lo que cambiarías" },
-      enunciado: "¿Qué le cambiarías a nuestra propuesta de valor? Cuéntanos qué crees que no contribuye a brindarte una mejor experiencia." },
-    { seccion: "validacion", codigo: "a5_agregar", tipo: "abierta", obligatoria: true, config: { tema: "Lo que incluirías" },
-      enunciado: "¿Qué consideras que podríamos incluir en nuestra propuesta de valor para brindarte un mejor servicio, tener un mayor impacto y ofrecerte la mejor experiencia?" },
     {
       seccion: "contacto", codigo: "c_contacto", tipo: "contacto",
-      enunciado: "¿Te gustaría que sigamos en contacto? Déjanos tus datos.",
-      ayuda: "Es opcional: puedes enviar tus respuestas sin dejar tus datos.",
+      enunciado: "Déjanos tus datos para mantenernos en contacto.",
       config: {
         requiereAutorizacion: true,
         campos: [
@@ -74,5 +67,16 @@ export const encuestaV2 = {
         ],
       },
     },
+    { seccion: "validacion", codigo: "a1_comprension", tipo: "abierta", obligatoria: true, config: { tema: "Alineación con tu experiencia" },
+      enunciado: "¿Consideras que esta propuesta de valor está alineada con brindarte la mejor experiencia y generar un impacto positivo en el ecosistema emprendedor? ¿Por qué?" },
+    { seccion: "validacion", codigo: "a2_necesidad", tipo: "abierta", obligatoria: true, config: { tema: "Necesidades" },
+      enunciado: "¿Qué necesidades tuyas o de tu organización atiende esta propuesta? ¿Hay alguna que todavía no cubra?" },
+    { seccion: "validacion", codigo: "a3_valor", tipo: "abierta", obligatoria: true, config: { tema: "Lo más valioso" },
+      enunciado: "¿Qué es lo que más valoras de esta propuesta o de tu experiencia con Emprendiendo Juntas?" },
+    { seccion: "validacion", codigo: "a4_cambios", tipo: "abierta", obligatoria: true, config: { tema: "Lo que cambiarías" },
+      enunciado: "¿Qué le cambiarías a nuestra propuesta de valor? Cuéntanos qué crees que no contribuye a brindarte una mejor experiencia." },
+    { seccion: "validacion", codigo: "a5_agregar", tipo: "abierta", obligatoria: true, config: { tema: "Lo que incluirías" },
+      enunciado: "¿Qué consideras que podríamos incluir en nuestra propuesta de valor para brindarte un mejor servicio, tener un mayor impacto y ofrecerte la mejor experiencia?" },
+
   ],
 };

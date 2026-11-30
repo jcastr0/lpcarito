@@ -111,8 +111,8 @@ export default async function Page() {
           <Seccion n={4} titulo="Autorización">
             <p>
               Tus datos se tratan con tu autorización previa, expresa e informada, que puedes dar por escrito, en formularios en línea (por ejemplo,
-              marcando una casilla) o por cualquier medio que permita consultarla después. Cuando una finalidad sea opcional, como recibir información
-              comercial, se te pedirá por separado.
+              marcando una casilla) o por cualquier medio que permita consultarla después. La autorización para recibir novedades sobre programas y
+              servicios se pide por separado y es voluntaria. Puedes revocar cualquier autorización en cualquier momento, total o parcialmente.
             </p>
           </Seccion>
 

@@ -29,8 +29,15 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
     () => contenido.secciones.filter((s) => preguntas.some((p) => p.seccion === s.id)),
     [contenido.secciones, preguntas],
   );
-  const numero = useMemo(() => new Map(preguntas.map((p, i) => [p.codigo, i + 1])), [preguntas]);
+  // Numeración solo de las preguntas (el bloque de contacto no lleva número).
+  const numero = useMemo(
+    () => new Map(preguntas.filter((p) => p.tipo !== "contacto").map((p, i) => [p.codigo, i + 1])),
+    [preguntas],
+  );
 
+  // Encuestas con datos institucionales: aceptar la política es requisito para empezar.
+  const pideAceptacion = !!contenido.institucional && preguntas.some((p) => p.config.requiereAutorizacion);
+  const politicaUrl = contenido.institucional ? contenido.institucional.politica || "/politica-de-datos" : undefined;
   const [vista, setVista] = useState<Vista>("intro");
   const [paso, setPaso] = useState(0);
   const [r, setR] = useState<Respuestas>({});
@@ -44,8 +51,8 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
   const trampa = useRef<HTMLInputElement>(null);
   const arriba = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (vista === "pasos") guardar(clave, { r, autoriza, paso, inicio });
-  }, [vista, r, autoriza, paso, inicio, clave]);
+    if (vista === "pasos") guardar(clave, { r, autoriza, autorizaInfo, paso, inicio });
+  }, [vista, r, autoriza, autorizaInfo, paso, inicio, clave]);
 
   const subir = () => {
     requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" }));
@@ -123,11 +130,13 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
   };
 
   const empezar = () => {
+    if (pideAceptacion && !autoriza) return;
     // Restaurar avance guardado en este navegador (si lo hay).
     const s = leer(clave);
     if (s?.r) {
       setR(s.r);
-      setAutoriza(!!s.autoriza);
+      setAutoriza(!!s.autoriza || autoriza);
+      setAutorizaInfo(!!s.autorizaInfo || autorizaInfo);
       setPaso(Math.min(s.paso ?? 0, secciones.length - 1));
       setInicio(s.inicio ?? Date.now());
     } else if (!inicio) {
@@ -167,7 +176,8 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
             {contenido.intro && (
               <p className="mt-6 flex items-center gap-2 text-sm text-beige-dark/80">
                 <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                {preguntas.filter((p) => p.tipo !== "contacto").length} preguntas · tus datos de contacto son opcionales
+                {preguntas.some((p) => p.tipo === "contacto") ? "Tus datos de contacto y " : ""}
+                {preguntas.filter((p) => p.tipo !== "contacto").length} preguntas sobre nuestra propuesta
               </p>
             )}
             {contenido.duracion && (
@@ -204,35 +214,46 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
             {contenido.promesa && (
               <p className="pt-2 text-center font-heading text-lg italic text-sage-dark lg:text-left lg:text-xl">“{contenido.promesa}”</p>
             )}
+            {pideAceptacion && (
+              <section className="space-y-3 pt-2" aria-label="Autorización de tratamiento de datos">
+                <details className="group rounded-xl border border-beige-dark bg-white/70 p-4 text-sm leading-relaxed text-carbon-light">
+                  <summary className="cursor-pointer font-semibold text-carbon marker:text-sage">Aviso de privacidad (Ley 1581 de 2012)</summary>
+                  <p className="mt-2">{contenido.privacidad.texto}</p>
+                </details>
+                <Casilla activo={autoriza} onChange={setAutoriza} texto={contenido.privacidad.consentimiento} />
+                {contenido.privacidad.consentimientoInfo && (
+                  <Casilla activo={autorizaInfo} onChange={setAutorizaInfo} texto={contenido.privacidad.consentimientoInfo} />
+                )}
+                {politicaUrl && (
+                  <a
+                    href={politicaUrl}
+                    target="_blank"
+                    rel="noopener"
+                    className="inline-block text-sm font-medium text-sage-dark underline decoration-sage/50 underline-offset-2"
+                  >
+                    Leer la Política de tratamiento de datos personales ↗
+                  </a>
+                )}
+              </section>
+            )}
             <div className="hidden pt-4 lg:block">
-              <button onClick={empezar} className="btn-primario w-full !min-h-14 text-lg">
+              <button onClick={empezar} disabled={pideAceptacion && !autoriza} className="btn-primario w-full !min-h-14 text-lg disabled:cursor-not-allowed disabled:opacity-45">
                 Responder encuesta
                 <Flecha />
               </button>
               <p className="mt-3 text-center text-sm text-carbon-light">
-                {secciones.length} pasos · Tus respuestas se guardan si recargas la página
+                {pideAceptacion && !autoriza
+                  ? "Marca la autorización para comenzar"
+                  : `${secciones.length} pasos · Tus respuestas se guardan si recargas la página`}
               </p>
-              {contenido.institucional && (
-                <p className="mt-2 text-center text-xs text-carbon-light">
-                  Protegemos tus datos según la Ley 1581 de 2012 ·{" "}
-                  <a
-                    href={contenido.institucional.politica || "/politica-de-datos"}
-                    target="_blank"
-                    rel="noopener"
-                    className="text-sage-dark underline decoration-sage/50 underline-offset-2"
-                  >
-                    Política de tratamiento de datos
-                  </a>
-                </p>
-              )}
             </div>
           </div>
         </div>
 
         <BarraInferior className="lg:hidden">
-          <button onClick={empezar} className="btn-primario w-full">
-            Responder encuesta
-            <Flecha />
+          <button onClick={empezar} disabled={pideAceptacion && !autoriza} className="btn-primario w-full disabled:cursor-not-allowed disabled:opacity-45">
+            {pideAceptacion && !autoriza ? "Marca la autorización para comenzar" : "Responder encuesta"}
+            {!(pideAceptacion && !autoriza) && <Flecha />}
           </button>
         </BarraInferior>
       </main>
@@ -400,7 +421,7 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
             <PreguntaCampo
               key={p.codigo}
               p={p}
-              n={numero.get(p.codigo)!}
+              n={numero.get(p.codigo) ?? 0}
               r={r}
               set={set}
               error={errores[p.codigo]}
@@ -684,17 +705,20 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, autorizaInf
                 <Casilla key="ok" activo={autoriza} onChange={setAutoriza} texto={privacidad.consentimiento} />
               );
               if (!p.config.requiereAutorizacion) return [campos, aviso, consentimiento];
-              // Primero el aviso y la autorización expresa; los campos aparecen solo si autoriza.
+              // Si ya autorizó (al inicio o aquí), se muestran los campos; si no, primero el aviso y la autorización.
+              if (!autoriza) return [aviso, consentimiento];
               return [
-                aviso,
-                consentimiento,
-                autoriza && campos,
-                autoriza && privacidad.consentimientoInfo && (
+                campos,
+                !politicaUrl && privacidad.consentimientoInfo && (
                   <Casilla key="info" activo={autorizaInfo} onChange={setAutorizaInfo} texto={privacidad.consentimientoInfo} />
                 ),
-                !autoriza && (
-                  <p key="sin" className="text-sm text-carbon-light">
-                    Si no autorizas, puedes enviar tus respuestas sin dejar datos de contacto.
+                politicaUrl && (
+                  <p key="nota" className="text-xs text-carbon-light">
+                    Tratamos tus datos según la Ley 1581 de 2012 y nuestra{" "}
+                    <a href={politicaUrl} target="_blank" rel="noopener" className="text-sage-dark underline decoration-sage/50 underline-offset-2">
+                      Política de tratamiento de datos personales
+                    </a>
+                    .
                   </p>
                 ),
               ];
