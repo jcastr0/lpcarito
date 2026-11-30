@@ -12,6 +12,7 @@ export const encuestaV2 = {
     marca: "Emprendiendo Juntas",
     logo: { color: "/lp/logo-ej.svg", blanco: "/lp/logo-ej-blanco.svg" },
     lema: "Emprendiendo y aprendiendo, juntas.",
+    duracion: "Toma unos 5 minutos",
     titulo: "Validación de la propuesta de valor de Emprendiendo Juntas",
     institucional: {
       razonSocial: "[Nombre o razón social del responsable]",
