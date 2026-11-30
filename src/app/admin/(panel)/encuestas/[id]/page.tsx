@@ -80,7 +80,7 @@ export default async function Page({ params, searchParams }: Props) {
       </nav>
 
       {vista === "resumen" ? (
-        <div className="mt-5 space-y-4">
+        <div className="mt-5 grid items-start gap-4 lg:grid-cols-2">
           {resumen.map((r, i) => (
             <section key={r.p.codigo} className="rounded-2xl border border-beige-dark bg-white p-4 sm:p-5">
               <p className="text-xs font-semibold text-sage">P{i + 1}</p>

@@ -167,3 +167,7 @@ button:focus-visible {
   }
   .campo:focus { outline: none; border-color: var(--color-sage); box-shadow: 0 0 0 3px rgb(139 111 126 / 0.15); }
 }
+
+@media (min-width: 64rem) {
+  .opcion:hover:not(.opcion-activa) { border-color: var(--color-sage-light); background: var(--color-white); }
+}

@@ -136,17 +136,17 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
   /* ---------- INTRO ---------- */
   if (vista === "intro") {
     return (
-      <main className="min-h-dvh bg-beige">
-        <div className="relative overflow-hidden bg-carbon text-beige-light">
-          <div aria-hidden className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-sage/40 blur-3xl" />
-          <div aria-hidden className="absolute -bottom-28 -left-20 h-56 w-56 rounded-full bg-gold/25 blur-3xl" />
-          <div className="relative mx-auto max-w-xl px-5 pt-10 pb-12 sm:pt-16 animate-fade-in-up">
+      <main className="min-h-dvh bg-beige lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]">
+        <div className="relative overflow-hidden bg-carbon text-beige-light lg:sticky lg:top-0 lg:flex lg:h-dvh lg:items-center">
+          <div aria-hidden className="absolute -top-24 -right-24 h-64 w-64 rounded-full bg-sage/40 blur-3xl lg:h-[28rem] lg:w-[28rem]" />
+          <div aria-hidden className="absolute -bottom-28 -left-20 h-56 w-56 rounded-full bg-gold/25 blur-3xl lg:h-96 lg:w-96" />
+          <div className="relative mx-auto max-w-xl px-5 pt-10 pb-12 sm:pt-16 lg:max-w-2xl lg:px-16 xl:px-20 animate-fade-in-up">
             <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium tracking-wide text-gold-light">
               <span className="h-1.5 w-1.5 rounded-full bg-gold" />
               {contenido.marca}
             </p>
-            <h1 className="mt-5 font-heading text-[1.85rem] leading-[1.15] sm:text-4xl">{contenido.titulo}</h1>
-            <p className="mt-4 text-[0.95rem] leading-relaxed text-beige-dark/90">{contenido.subtitulo}</p>
+            <h1 className="mt-5 font-heading text-[1.85rem] leading-[1.15] sm:text-4xl lg:text-5xl xl:text-[3.4rem] lg:leading-[1.08]">{contenido.titulo}</h1>
+            <p className="mt-4 text-[0.95rem] leading-relaxed text-beige-dark/90 lg:mt-6 lg:text-lg">{contenido.subtitulo}</p>
             {contenido.duracion && (
               <p className="mt-6 flex items-center gap-2 text-sm text-beige-dark/80">
                 <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 text-gold-light" fill="none" stroke="currentColor" strokeWidth="2">
@@ -159,15 +159,24 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
           </div>
         </div>
 
-        <div className="mx-auto max-w-xl px-5 py-8 pb-36 space-y-4">
-          {contenido.quienes && <Tarjeta titulo="Quiénes somos" texto={contenido.quienes} />}
-          {contenido.busca && <Tarjeta titulo="Qué buscamos conocer" texto={contenido.busca} />}
-          {contenido.promesa && (
-            <p className="pt-2 text-center font-heading text-lg italic text-sage-dark">“{contenido.promesa}”</p>
-          )}
+        <div className="lg:flex lg:min-h-dvh lg:items-center">
+          <div className="mx-auto w-full max-w-xl px-5 py-8 pb-36 space-y-4 lg:px-12 lg:py-16 lg:pb-16">
+            {contenido.quienes && <Tarjeta titulo="Quiénes somos" texto={contenido.quienes} />}
+            {contenido.busca && <Tarjeta titulo="Qué buscamos conocer" texto={contenido.busca} />}
+            {contenido.promesa && (
+              <p className="pt-2 text-center font-heading text-lg italic text-sage-dark lg:text-left lg:text-xl">“{contenido.promesa}”</p>
+            )}
+            <div className="hidden pt-4 lg:block">
+              <button onClick={empezar} className="btn-primario w-full !min-h-14 text-lg">
+                Responder encuesta
+                <Flecha />
+              </button>
+              <p className="mt-3 text-center text-sm text-carbon-light">6 pasos · Tus respuestas se guardan si recargas la página</p>
+            </div>
+          </div>
         </div>
 
-        <BarraInferior>
+        <BarraInferior className="lg:hidden">
           <button onClick={empezar} className="btn-primario w-full">
             Responder encuesta
             <Flecha />
@@ -200,7 +209,72 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
   return (
     <main className="min-h-dvh bg-beige">
       <div ref={arriba} />
-      <header className="sticky top-0 z-20 border-b border-beige-dark bg-beige/90 backdrop-blur-md">
+
+      {/* Escritorio: panel lateral fijo con los pasos */}
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-[340px] flex-col overflow-hidden bg-carbon px-10 py-10 text-beige-light lg:flex xl:w-[380px]">
+        <div aria-hidden className="absolute -top-20 -right-24 h-72 w-72 rounded-full bg-sage/35 blur-3xl" />
+        <div aria-hidden className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-gold/20 blur-3xl" />
+        <div className="relative">
+          <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium tracking-wide text-gold-light">
+            <span className="h-1.5 w-1.5 rounded-full bg-gold" />
+            {contenido.marca}
+          </p>
+          <p className="mt-5 font-heading text-2xl leading-snug">Validación de propuesta de valor</p>
+        </div>
+
+        <ol className="relative mt-10 space-y-1">
+          {secciones.map((s, i) => {
+            const hecho = i < paso;
+            const actual = i === paso;
+            return (
+              <li key={s.id}>
+                <button
+                  type="button"
+                  disabled={!hecho}
+                  onClick={() => {
+                    setErrores({});
+                    setPaso(i);
+                    subir();
+                  }}
+                  className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
+                    actual ? "bg-white/10" : hecho ? "hover:bg-white/5" : ""
+                  }`}
+                >
+                  <span
+                    className={`flex h-7 w-7 flex-none items-center justify-center rounded-full text-xs font-semibold tabular-nums ${
+                      actual ? "bg-gold text-carbon" : hecho ? "bg-sage text-white" : "border border-white/20 text-beige-dark/60"
+                    }`}
+                  >
+                    {hecho ? (
+                      <svg aria-hidden viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="3.5">
+                        <path d="M5 12.5l4.5 4.5L19 7.5" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
+                    ) : (
+                      i + 1
+                    )}
+                  </span>
+                  <span className={`text-sm ${actual ? "font-semibold text-white" : hecho ? "text-beige-dark" : "text-beige-dark/55"}`}>
+                    {s.titulo}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+
+        <div className="relative mt-auto">
+          <div className="flex justify-between text-xs text-beige-dark/70">
+            <span>Progreso</span>
+            <span className="tabular-nums">{progreso}%</span>
+          </div>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+            <div className="h-full rounded-full bg-gradient-to-r from-sage-light to-gold transition-[width] duration-500 ease-out-expo" style={{ width: `${progreso}%` }} />
+          </div>
+          {contenido.lema && <p className="mt-6 font-heading italic text-beige-dark/80">{contenido.lema}</p>}
+        </div>
+      </aside>
+
+      <header className="sticky top-0 z-20 border-b border-beige-dark bg-beige/90 backdrop-blur-md lg:hidden">
         <div className="mx-auto max-w-xl px-5 pt-3 pb-3">
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium text-sage-dark">{contenido.marca}</span>
@@ -224,20 +298,24 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
         </div>
       </header>
 
-      <div key={paso} className="mx-auto max-w-xl px-5 pt-6 pb-40 animate-fade-in">
-        <h2 className="font-heading text-2xl text-carbon">{seccion.titulo}</h2>
+      <div className="lg:ml-[340px] xl:ml-[380px]">
+      <div key={paso} className="mx-auto max-w-xl px-5 pt-6 pb-40 animate-fade-in lg:max-w-3xl lg:px-12 lg:pt-14">
+        <p className="hidden text-xs font-semibold uppercase tracking-[0.2em] text-sage lg:block">
+          Paso {paso + 1} de {secciones.length}
+        </p>
+        <h2 className="font-heading text-2xl text-carbon lg:mt-2 lg:text-4xl">{seccion.titulo}</h2>
 
         {seccion.mostrarPropuesta && contenido.propuesta && (
-          <section className="mt-5 rounded-2xl bg-carbon p-5 text-beige-light shadow-xl shadow-carbon/10">
+          <section className="mt-5 rounded-2xl bg-carbon p-5 text-beige-light shadow-xl shadow-carbon/10 lg:mt-8 lg:p-8">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">La propuesta que queremos validar</p>
-            <p className="mt-3 text-[0.95rem] leading-relaxed text-beige-dark/95">{contenido.propuesta}</p>
+            <p className="mt-3 text-[0.95rem] leading-relaxed text-beige-dark/95 lg:text-lg lg:leading-relaxed">{contenido.propuesta}</p>
             {contenido.promesa && (
-              <p className="mt-4 border-l-2 border-gold pl-3 font-heading text-lg italic text-white">{contenido.promesa}</p>
+              <p className="mt-4 border-l-2 border-gold pl-3 font-heading text-lg italic text-white lg:text-2xl">{contenido.promesa}</p>
             )}
           </section>
         )}
 
-        <div className="mt-6 space-y-6">
+        <div className="mt-6 space-y-6 lg:mt-8">
           {preguntasPaso.map((p) => (
             <PreguntaCampo
               key={p.codigo}
@@ -264,18 +342,19 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
           </label>
         </div>
       </div>
+      </div>
 
-      <BarraInferior>
+      <BarraInferior className="lg:left-[340px] xl:left-[380px]" interior="max-w-xl lg:max-w-3xl lg:px-12">
         {errorGeneral && (
           <p role="alert" className="mb-2 rounded-lg bg-[#B4483C]/10 px-3 py-2 text-center text-sm text-[#8F3A30]">
             {errorGeneral}
           </p>
         )}
-        <div className="flex gap-3">
-          <button onClick={atras} disabled={enviando} className="btn-secundario">
+        <div className="flex gap-3 lg:justify-between">
+          <button onClick={atras} disabled={enviando} className="btn-secundario lg:px-8">
             Atrás
           </button>
-          <button onClick={siguiente} disabled={enviando} className="btn-primario flex-1">
+          <button onClick={siguiente} disabled={enviando} className="btn-primario flex-1 lg:max-w-xs">
             {enviando ? "Enviando…" : ultimo ? "Enviar respuestas" : "Siguiente"}
             {!enviando && !ultimo && <Flecha />}
           </button>
@@ -287,10 +366,10 @@ export default function EncuestaForm({ slug, contenido, preguntas }: Props) {
 
 /* ================= Componentes ================= */
 
-function BarraInferior({ children }: { children: React.ReactNode }) {
+function BarraInferior({ children, className = "", interior = "max-w-xl" }: { children: React.ReactNode; className?: string; interior?: string }) {
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-beige-dark bg-beige-light/95 backdrop-blur-md">
-      <div className="mx-auto max-w-xl px-5 pt-3 pb-[max(0.85rem,env(safe-area-inset-bottom))]">{children}</div>
+    <div className={`fixed inset-x-0 bottom-0 z-30 border-t border-beige-dark bg-beige-light/95 backdrop-blur-md ${className}`}>
+      <div className={`mx-auto px-5 pt-3 pb-[max(0.85rem,env(safe-area-inset-bottom))] ${interior}`}>{children}</div>
     </div>
   );
 }
@@ -346,7 +425,7 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, privacidad 
       id={`q-${p.codigo}`}
       aria-describedby={error ? idError : undefined}
       aria-invalid={!!error}
-      className={`scroll-mt-28 rounded-2xl border bg-white p-4 sm:p-5 shadow-sm transition-colors ${
+      className={`scroll-mt-28 rounded-2xl border bg-white p-4 sm:p-5 lg:p-7 shadow-sm transition-colors ${
         error ? "border-[#B4483C]/60" : "border-beige-dark"
       }`}
     >
@@ -356,7 +435,7 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, privacidad 
           {n}
         </span>
         <div className="flex-1">
-          <p className="font-medium leading-snug text-carbon" aria-hidden>
+          <p className="font-medium leading-snug text-carbon lg:text-lg" aria-hidden>
             {p.enunciado}
             {p.obligatoria && <span className="ml-1 text-gold-dark" title="Obligatoria">*</span>}
           </p>
@@ -366,12 +445,20 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, privacidad 
 
       <div className="mt-4">
         {(p.tipo === "unica" || p.tipo === "likert") && (
-          <div className="space-y-2">
+          <div
+            className={`grid gap-2 ${
+              p.tipo === "likert"
+                ? p.opciones.length > 5
+                  ? "lg:grid-cols-6"
+                  : "lg:grid-cols-5"
+                : "lg:grid-cols-2"
+            }`}
+          >
             {p.opciones.map((o) => {
               const activo = v === o.valor;
               return (
-                <div key={o.valor}>
-                  <label className={`opcion ${activo ? "opcion-activa" : ""}`}>
+                <div key={o.valor} className={o.valor === otro && activo ? "lg:col-span-2" : ""}>
+                  <label className={`opcion h-full ${p.tipo === "likert" ? "lg:flex-col lg:justify-start lg:gap-2 lg:px-2 lg:py-4 lg:text-center lg:text-sm lg:hyphens-auto" : ""} ${activo ? "opcion-activa" : ""}`}>
                     <input
                       type="radio"
                       name={p.codigo}
@@ -381,7 +468,7 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, privacidad 
                       className="sr-only"
                     />
                     {p.tipo === "likert" && o.valor !== "na" ? (
-                      <span className={`escala ${activo ? "escala-activa" : ""}`}>{o.valor}</span>
+                      <span className={`escala lg:h-10 lg:w-10 lg:text-base ${activo ? "escala-activa" : ""}`}>{o.valor}</span>
                     ) : (
                       <span className={`radio ${activo ? "radio-activo" : ""}`} aria-hidden />
                     )}
@@ -395,7 +482,7 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, privacidad 
         )}
 
         {p.tipo === "multiple" && (
-          <div className="space-y-2">
+          <div className="grid gap-2 lg:grid-cols-2">
             {p.opciones.map((o) => {
               const lista = Array.isArray(v) ? v : [];
               const activo = lista.includes(o.valor);
@@ -407,8 +494,8 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, privacidad 
                 set(p.codigo, nueva);
               };
               return (
-                <div key={o.valor}>
-                  <label className={`opcion ${activo ? "opcion-activa" : ""}`}>
+                <div key={o.valor} className={o.valor === otro && activo ? "lg:col-span-2" : ""}>
+                  <label className={`opcion h-full ${activo ? "opcion-activa" : ""}`}>
                     <input type="checkbox" checked={activo} onChange={toggle} className="sr-only" />
                     <span className={`check ${activo ? "check-activo" : ""}`} aria-hidden>
                       {activo && (
@@ -435,7 +522,7 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, privacidad 
               rows={4}
               placeholder="Escribe tu respuesta…"
               aria-label={p.enunciado}
-              className="campo min-h-28 resize-y"
+              className="campo min-h-28 resize-y lg:min-h-36"
             />
             <p className="mt-1 text-right text-xs text-carbon-light/70 tabular-nums">
               {((v as string) ?? "").length}/{MAX_ABIERTA}
@@ -445,10 +532,11 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, privacidad 
 
         {p.tipo === "contacto" && (
           <div className="space-y-3">
-            {(p.config.campos ?? []).map((c) => {
+            <div className="grid gap-3 lg:grid-cols-2">
+            {(p.config.campos ?? []).map((c, ci) => {
               const obj = (v && typeof v === "object" && !Array.isArray(v) ? v : {}) as Record<string, string>;
               return (
-                <label key={c.clave} className="block">
+                <label key={c.clave} className={`block ${ci === 0 ? "lg:col-span-2" : ""}`}>
                   <span className="mb-1 block text-sm font-medium text-carbon-light">{c.etiqueta}</span>
                   <input
                     type={c.tipo}
@@ -462,6 +550,7 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, privacidad 
                 </label>
               );
             })}
+            </div>
 
             <div className="rounded-xl bg-beige p-4 text-sm leading-relaxed text-carbon-light">
               <p className="font-semibold text-carbon">Aviso de privacidad</p>
