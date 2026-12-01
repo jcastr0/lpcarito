@@ -80,6 +80,8 @@ export type ContenidoEncuesta = {
   secciones: Seccion[];
   whatsapp?: string;
   criterios?: Criterio[];
+  /** Tabulación de respuestas abiertas: temas recurrentes con número de personas (se muestra en el informe). */
+  analisis?: { temas: { tema: string; n: number }[] };
 };
 
 export type EstadoEncuesta = "borrador" | "abierta" | "cerrada";

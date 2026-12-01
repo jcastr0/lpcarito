@@ -19,6 +19,8 @@ export type DatosMentoria = {
   excluidas: { motivo: string; n: number }[];
   porDia: { dia: string; n: number }[];
   destacados: { tema: string; extracto: string; explicacion: string }[];
+  sectores: { etiqueta: string; n: number }[];
+  temas: { tema: string; n: number }[];
   propuestaFinal: string | null;
   aportesFinal: string | null;
 };
@@ -113,6 +115,26 @@ export default function InformeMentoria({ d, volver }: { d: DatosMentoria; volve
                 )}
               </div>
             </div>
+            {d.sectores.length > 0 && (
+              <div className="rounded-2xl border border-beige-dark bg-white p-5">
+                <p className="text-sm text-carbon-light">Perfil de quienes respondieron</p>
+                <ul className="mt-3 space-y-2.5">
+                  {d.sectores.map((x) => (
+                    <li key={x.etiqueta}>
+                      <div className="flex items-baseline justify-between gap-3 text-sm">
+                        <span className="text-carbon">{x.etiqueta}</span>
+                        <span className="tabular-nums text-carbon-light">
+                          <span className="font-semibold text-carbon">{x.n}</span> · {Math.round((x.n / d.validas) * 100)} %
+                        </span>
+                      </div>
+                      <div className="mt-1 h-2 overflow-hidden rounded-full bg-beige">
+                        <div className="h-full rounded-full bg-sage" style={{ width: `${(x.n / d.validas) * 100}%` }} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {d.porDia.length > 1 && (
               <div className="rounded-2xl border border-beige-dark bg-white p-5">
                 <p className="text-sm text-carbon-light">Respuestas válidas por día</p>
@@ -135,12 +157,32 @@ export default function InformeMentoria({ d, volver }: { d: DatosMentoria; volve
 
       {/* 4. Respuestas destacadas */}
       <Diapositiva i={3} titulo="Respuestas destacadas" marca={d.marca} total={TOTAL}>
+        {d.temas.length > 0 && (
+          <div className="mb-6 rounded-2xl border border-beige-dark bg-white p-5 lg:p-6">
+            <p className="text-sm text-carbon-light">
+              Temas recurrentes en las respuestas abiertas · personas que los mencionan, de {d.validas}
+            </p>
+            <ul className="mt-4 grid gap-x-10 gap-y-3 lg:grid-cols-2">
+              {d.temas.map((t) => (
+                <li key={t.tema}>
+                  <div className="flex items-baseline justify-between gap-3 text-sm">
+                    <span className="text-carbon">{t.tema}</span>
+                    <span className="shrink-0 tabular-nums font-semibold text-carbon">{t.n}</span>
+                  </div>
+                  <div className="mt-1 h-2 overflow-hidden rounded-full bg-beige">
+                    <div className="h-full rounded-full bg-sage" style={{ width: `${(t.n / d.validas) * 100}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {d.destacados.length ? (
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
             {d.destacados.map((x, i) => (
               <article key={i} className="break-inside-avoid rounded-2xl border border-beige-dark bg-white p-5 lg:p-6">
                 <p className="text-xs font-semibold uppercase tracking-[0.15em] text-sage">{x.tema}</p>
-                <blockquote className="mt-2 border-l-2 border-gold pl-4 font-heading text-lg italic leading-snug text-carbon lg:text-xl">“{x.extracto}”</blockquote>
+                <blockquote className="mt-2 border-l-2 border-gold pl-4 font-heading text-lg italic leading-snug text-carbon">“{x.extracto}”</blockquote>
                 {x.explicacion && <p className="mt-3 text-sm leading-relaxed text-carbon-light">{x.explicacion}</p>}
               </article>
             ))}

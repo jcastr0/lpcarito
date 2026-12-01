@@ -159,7 +159,7 @@ const MOTIVOS: Record<string, string> = { prueba: "pruebas", duplicado: "duplica
 export function armarMentoria(
   encuesta: Encuesta,
   preguntas: Pregunta[],
-  filas: { created_at: string; valida: boolean; motivo_invalida: string | null; id: string }[],
+  filas: { created_at: string; valida: boolean; motivo_invalida: string | null; id: string; datos?: Respuestas }[],
   destacados: { pregunta_codigo: string; extracto: string; explicacion: string }[],
   base: string,
 ): DatosMentoria {
@@ -182,6 +182,18 @@ export function armarMentoria(
     }
   }
   const tema = (codigo: string) => preguntas.find((p) => p.codigo === codigo)?.config.tema ?? "";
+  // Perfil (selección única del bloque de contacto): solo conteos agregados, nunca datos personales.
+  const contacto = preguntas.find((p) => p.tipo === "contacto");
+  const campoPerfil = contacto?.config.campos?.find((x) => x.tipo === "opciones");
+  const sectores = campoPerfil
+    ? (campoPerfil.opciones ?? [])
+        .map((o) => ({
+          etiqueta: o,
+          n: validas.filter((f) => (f.datos?.[contacto!.codigo] as Record<string, string> | undefined)?.[campoPerfil.clave] === o).length,
+        }))
+        .filter((x) => x.n > 0)
+        .sort((a, b) => b.n - a.n)
+    : [];
   const seccion = c.secciones.find((s) => s.mostrarPropuesta);
 
   return {
@@ -201,6 +213,8 @@ export function armarMentoria(
     excluidas: [...excl].map(([m, n]) => ({ motivo: MOTIVOS[m] ?? m, n })),
     porDia,
     destacados: destacados.map((d) => ({ tema: tema(d.pregunta_codigo), extracto: d.extracto, explicacion: d.explicacion })),
+    sectores,
+    temas: c.analisis?.temas ?? [],
     propuestaFinal: encuesta.propuesta_final ?? null,
     aportesFinal: encuesta.propuesta_final_aportes ?? null,
   };
