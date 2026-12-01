@@ -61,7 +61,7 @@ export const encuestaV2 = {
           { clave: "organizacion", etiqueta: "Nombre del emprendimiento, empresa u organización", tipo: "text", autocomplete: "organization", obligatorio: true },
           {
             clave: "calidad",
-            etiqueta: "¿Desde qué rol respondes?",
+            etiqueta: "¿Cuál de las siguientes opciones describe mejor tu perfil?",
             tipo: "opciones",
             obligatorio: true,
             opciones: [
