@@ -21,6 +21,23 @@ export function hayContacto(p: Pregunta, r: Respuestas): boolean {
   return Object.values(v).some((x) => texto(x).length > 0);
 }
 
+/** Clave del primer campo de contacto que impide continuar (para llevar el cursor ahí). */
+export function campoConFalla(p: Pregunta, r: Respuestas): string | null {
+  const v = r[p.codigo];
+  const obj = (v && typeof v === "object" && !Array.isArray(v) ? v : {}) as Record<string, string>;
+  for (const c of p.config.campos ?? []) {
+    const t = texto(obj[c.clave]);
+    if (c.obligatorio && !t) return c.clave;
+    if (t && c.tipo === "email" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(t)) return c.clave;
+    if (t && c.tipo === "tel") {
+      const d = t.replace(/\D/g, "").length;
+      if (d < 7 || d > 15) return c.clave;
+    }
+    if (t && c.tipo === "opciones" && !(c.opciones ?? []).includes(t)) return c.clave;
+  }
+  return null;
+}
+
 /** Devuelve el mensaje de error de una pregunta o null si está bien. */
 export function errorPregunta(p: Pregunta, r: Respuestas, autoriza?: boolean): string | null {
   const v = r[p.codigo];
@@ -63,6 +80,9 @@ export function errorPregunta(p: Pregunta, r: Respuestas, autoriza?: boolean): s
       }
       const correo = texto(obj.correo);
       if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return "Revisa el correo electrónico.";
+      for (const c of campos) {
+        if (c.tipo === "opciones" && texto(obj[c.clave]) && !(c.opciones ?? []).includes(texto(obj[c.clave]))) return `${c.etiqueta}: opción no válida.`;
+      }
       const telefono = campos.find((c) => c.tipo === "tel");
       if (telefono && texto(obj[telefono.clave])) {
         const digitos = texto(obj[telefono.clave]).replace(/\D/g, "").length;

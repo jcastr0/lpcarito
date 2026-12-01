@@ -237,6 +237,9 @@ export default function PanelMentoria({ encuesta, preguntas, filas, destacados, 
                     <p className="font-medium text-carbon">
                       #{numeroDe.get(f.id)} · {nombre(f)}
                     </p>
+                    {(c?.organizacion || c?.calidad) && (
+                      <p className="text-sm text-carbon-light">{[c?.organizacion, c?.calidad].filter(Boolean).join(" · ")}</p>
+                    )}
                     <p className="text-xs text-carbon-light">{fecha(f.created_at)}</p>
                   </div>
                   <form action={marcarValidez} className="flex items-center gap-2">

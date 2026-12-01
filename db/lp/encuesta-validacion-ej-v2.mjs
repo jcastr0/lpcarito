@@ -56,8 +56,22 @@ export const encuestaV2 = {
       config: {
         requiereAutorizacion: true,
         campos: [
-          { clave: "nombres", etiqueta: "Nombres", tipo: "text", autocomplete: "given-name", obligatorio: true },
-          { clave: "apellidos", etiqueta: "Apellidos", tipo: "text", autocomplete: "family-name", obligatorio: true },
+          { clave: "nombres", etiqueta: "Nombres", tipo: "text", autocomplete: "given-name", obligatorio: true, mitad: true },
+          { clave: "apellidos", etiqueta: "Apellidos", tipo: "text", autocomplete: "family-name", obligatorio: true, mitad: true },
+          { clave: "organizacion", etiqueta: "Nombre del emprendimiento, empresa u organización", tipo: "text", autocomplete: "organization", obligatorio: true },
+          {
+            clave: "calidad",
+            etiqueta: "¿En calidad de qué participas en esta encuesta?",
+            tipo: "opciones",
+            obligatorio: true,
+            opciones: [
+              "Emprendedor(a)",
+              "Representante de una organización pública",
+              "Representante de una organización privada",
+              "Representante de una organización gremial",
+              "Otro",
+            ],
+          },
           { clave: "correo", etiqueta: "Correo electrónico", tipo: "email", autocomplete: "email" },
           { clave: "whatsapp", etiqueta: "Número de WhatsApp", tipo: "tel", autocomplete: "tel", obligatorio: true },
         ],

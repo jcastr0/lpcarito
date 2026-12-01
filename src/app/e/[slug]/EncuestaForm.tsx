@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import type { ContenidoEncuesta, Pregunta, Respuestas } from "@/lib/lp/tipos";
-import { claveOtro, errorPregunta, MAX_ABIERTA, MAX_OTRO, valorOtro } from "@/lib/lp/validar";
+import { campoConFalla, claveOtro, errorPregunta, MAX_ABIERTA, MAX_OTRO, valorOtro } from "@/lib/lp/validar";
 import { enviarRespuesta } from "./actions";
 
 type Props = { slug: string; contenido: ContenidoEncuesta; preguntas: Pregunta[]; vistaPrevia?: boolean };
@@ -84,7 +84,15 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
     setErrores(errs);
     const primero = Object.keys(errs)[0];
     if (primero) {
-      document.getElementById(`q-${primero}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+      // Lleva a la persona al campo exacto que falta (o al mensaje de error), por encima de la barra inferior.
+      const pq = preguntas.find((x) => x.codigo === primero);
+      const clave = pq?.tipo === "contacto" ? campoConFalla(pq, r) : null;
+      const destino =
+        (clave && document.getElementById(`campo-${primero}-${clave}`)) || document.getElementById(`err-${primero}`) || document.getElementById(`q-${primero}`);
+      requestAnimationFrame(() => {
+        destino?.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (destino instanceof HTMLInputElement) destino.focus({ preventScroll: true });
+      });
       return false;
     }
     return true;
@@ -720,6 +728,7 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, autorizaInf
           <div className="space-y-3">
             {(() => {
               const obj = (v && typeof v === "object" && !Array.isArray(v) ? v : {}) as Record<string, string>;
+              const falta = error ? campoConFalla(p, r) : null;
               const aviso = (
                 <div key="aviso" className="rounded-xl bg-beige p-4 text-sm leading-relaxed text-carbon-light">
                   <p className="font-semibold text-carbon">Aviso de tratamiento de datos</p>
@@ -745,26 +754,62 @@ function PreguntaCampo({ p, n, r, set, error, autoriza, setAutoriza, autorizaInf
                 </div>
               );
               const campos = (
-                <div key="campos" className="grid gap-3 lg:grid-cols-2 animate-fade-in">
-                  {(p.config.campos ?? []).map((c, ci) => (
-                    <label key={c.clave} className={`block ${!p.config.requiereAutorizacion && ci === 0 ? "lg:col-span-2" : ""}`}>
-                      <span className="mb-1 block text-sm font-medium text-carbon-light">
+                <div key="campos" className="grid grid-cols-2 gap-3 animate-fade-in">
+                  {(p.config.campos ?? []).map((c) => {
+                    const valor = obj[c.clave] ?? "";
+                    const falla = !!error && falta === c.clave;
+                    const etiqueta = (
+                      <>
                         {c.etiqueta}
                         {c.obligatorio && <span className="text-gold-dark"> *</span>}
-                      </span>
-                      <input
-                        type={c.tipo}
-                        inputMode={c.tipo === "tel" ? "tel" : c.tipo === "email" ? "email" : undefined}
-                        autoComplete={c.autocomplete}
-                        required={c.obligatorio}
-                        aria-required={c.obligatorio || undefined}
-                        value={obj[c.clave] ?? ""}
-                        onChange={(e) => set(p.codigo, { ...obj, [c.clave]: e.target.value })}
-                        maxLength={200}
-                        className="campo"
-                      />
-                    </label>
-                  ))}
+                      </>
+                    );
+                    if (c.tipo === "opciones") {
+                      return (
+                        <fieldset key={c.clave} className="col-span-2">
+                          <legend className="mb-2 block text-sm font-medium text-carbon-light">{etiqueta}</legend>
+                          <div className={`grid gap-2 lg:grid-cols-2 ${falla ? "rounded-xl ring-2 ring-[#B4483C]/50 ring-offset-2" : ""}`}>
+                            {(c.opciones ?? []).map((o, oi) => {
+                              const activo = valor === o;
+                              return (
+                                <label key={o} className={`opcion ${activo ? "opcion-activa" : ""}`}>
+                                  <input
+                                    id={oi === 0 ? `campo-${p.codigo}-${c.clave}` : undefined}
+                                    type="radio"
+                                    name={`${p.codigo}-${c.clave}`}
+                                    value={o}
+                                    checked={activo}
+                                    onChange={() => set(p.codigo, { ...obj, [c.clave]: o })}
+                                    className="sr-only"
+                                  />
+                                  <span className={`radio ${activo ? "radio-activo" : ""}`} aria-hidden />
+                                  <span className="flex-1">{o}</span>
+                                </label>
+                              );
+                            })}
+                          </div>
+                        </fieldset>
+                      );
+                    }
+                    return (
+                      <label key={c.clave} className={`block ${c.mitad ? "col-span-1" : "col-span-2"}`}>
+                        <span className="mb-1 block text-sm font-medium text-carbon-light">{etiqueta}</span>
+                        <input
+                          id={`campo-${p.codigo}-${c.clave}`}
+                          type={c.tipo}
+                          inputMode={c.tipo === "tel" ? "tel" : c.tipo === "email" ? "email" : undefined}
+                          autoComplete={c.autocomplete}
+                          required={c.obligatorio}
+                          aria-required={c.obligatorio || undefined}
+                          aria-invalid={falla || undefined}
+                          value={valor}
+                          onChange={(e) => set(p.codigo, { ...obj, [c.clave]: e.target.value })}
+                          maxLength={200}
+                          className={`campo ${falla ? "!border-[#B4483C]" : ""}`}
+                        />
+                      </label>
+                    );
+                  })}
                 </div>
               );
               const consentimiento = (

@@ -5,9 +5,13 @@ export type TipoPregunta = "unica" | "multiple" | "likert" | "abierta" | "contac
 export type CampoContacto = {
   clave: string;
   etiqueta: string;
-  tipo: "text" | "email" | "tel";
+  tipo: "text" | "email" | "tel" | "opciones";
   autocomplete?: string;
   obligatorio?: boolean;
+  /** Solo para tipo "opciones": lista de opciones (selección única). */
+  opciones?: string[];
+  /** Ocupa media fila (p. ej., nombres y apellidos lado a lado). */
+  mitad?: boolean;
 };
 
 export type Pregunta = {
