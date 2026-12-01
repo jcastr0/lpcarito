@@ -180,16 +180,13 @@ export default function EncuestaForm({ slug, contenido, preguntas, vistaPrevia }
             {contenido.institucional?.nit && <p className="mt-3 text-xs tracking-wide text-beige-dark/60">NIT {contenido.institucional.nit}</p>}
             <h1 className="mt-5 font-heading text-[1.85rem] leading-[1.15] sm:text-4xl lg:text-5xl xl:text-[3.4rem] lg:leading-[1.08]">{contenido.titulo}</h1>
             {contenido.subtitulo && <p className="mt-4 text-[0.95rem] leading-relaxed text-beige-dark/90 lg:mt-6 lg:text-lg">{contenido.subtitulo}</p>}
-            {(contenido.intro || contenido.duracion) && (
+            {contenido.duracion && (
               <p className="mt-6 flex items-center gap-2 text-sm text-beige-dark/80 lg:text-base">
                 <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 flex-none text-gold-light" fill="none" stroke="currentColor" strokeWidth="2">
                   <circle cx="12" cy="12" r="9" />
                   <path d="M12 7v5l3 2" strokeLinecap="round" />
                 </svg>
-                <span>
-                  {preguntas.filter((p) => p.tipo !== "contacto").length} preguntas
-                  {contenido.duracion ? ` · ${contenido.duracion}` : ""}
-                </span>
+                <span>{contenido.duracion}</span>
               </p>
             )}
           </div>
