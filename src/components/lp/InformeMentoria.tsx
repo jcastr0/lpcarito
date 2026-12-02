@@ -203,7 +203,18 @@ export default function InformeMentoria({ d, volver }: { d: DatosMentoria; volve
             {d.aportesFinal && (
               <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">Aportes que motivaron los ajustes</p>
-                <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-beige-dark/90">{d.aportesFinal}</p>
+                <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-beige-dark/90">
+                  {d.aportesFinal
+                    .split("\n")
+                    .map((x) => x.trim())
+                    .filter(Boolean)
+                    .map((x) => (
+                      <li key={x} className="flex gap-2.5">
+                        <span aria-hidden className="mt-2 h-1.5 w-1.5 flex-none rounded-full bg-gold" />
+                        <span>{x}</span>
+                      </li>
+                    ))}
+                </ul>
               </div>
             )}
           </div>
