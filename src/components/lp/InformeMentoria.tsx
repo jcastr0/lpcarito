@@ -196,7 +196,7 @@ export default function InformeMentoria({ d, volver }: { d: DatosMentoria; volve
       </Diapositiva>
 
       {/* 5. Propuesta validada */}
-      <Diapositiva i={4} titulo="Propuesta de valor validada" marca={d.marca} total={TOTAL} oscuro>
+      <Diapositiva i={4} titulo="Validación y proclamación de la propuesta de valor" marca={d.marca} total={TOTAL} oscuro>
         {d.propuestaFinal ? (
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
             <p className="font-heading text-2xl leading-snug text-white lg:text-[2.1rem] lg:leading-tight">{d.propuestaFinal}</p>
