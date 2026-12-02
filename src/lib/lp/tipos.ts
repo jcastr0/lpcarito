@@ -82,6 +82,8 @@ export type ContenidoEncuesta = {
   criterios?: Criterio[];
   /** Análisis de respuestas abiertas (tabulación). `temas` alimenta la diapositiva 4; el resto, la página de análisis. */
   analisis?: Analisis;
+  /** Pantallazos reales del formulario para la presentación (rutas públicas). */
+  capturas?: { portada?: string; datos?: string; preguntas?: string[] };
 };
 
 export type EstadoEncuesta = "borrador" | "abierta" | "cerrada";

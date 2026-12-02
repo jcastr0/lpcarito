@@ -215,6 +215,7 @@ export function armarMentoria(
     destacados: destacados.map((d) => ({ tema: tema(d.pregunta_codigo), extracto: d.extracto, explicacion: d.explicacion })),
     sectores,
     temas: c.analisis?.temas ?? [],
+    capturas: c.capturas,
     propuestaFinal: encuesta.propuesta_final ?? null,
     aportesFinal: encuesta.propuesta_final_aportes ?? null,
   };

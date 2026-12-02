@@ -20,10 +20,39 @@ export type DatosMentoria = {
   porDia: { dia: string; n: number }[];
   destacados: { tema: string; extracto: string; explicacion: string }[];
   sectores: { etiqueta: string; n: number }[];
+  capturas?: { portada?: string; datos?: string; preguntas?: string[] };
   temas: { tema: string; n: number }[];
   propuestaFinal: string | null;
   aportesFinal: string | null;
 };
+
+/** Pantallazo con marco de navegador (barra con la dirección del formulario). */
+function Pantallazo({
+  src,
+  alt,
+  url,
+  className = "",
+  imgClassName = "w-full",
+}: {
+  src: string;
+  alt: string;
+  url: string;
+  className?: string;
+  imgClassName?: string;
+}) {
+  return (
+    <figure className={`overflow-hidden rounded-xl border border-beige-dark bg-white shadow-xl shadow-carbon/10 ${className}`}>
+      <div className="flex items-center gap-2 border-b border-beige-dark bg-beige px-3 py-2">
+        <span className="h-2.5 w-2.5 rounded-full bg-[#E0B4A8]" />
+        <span className="h-2.5 w-2.5 rounded-full bg-[#E5CFA0]" />
+        <span className="h-2.5 w-2.5 rounded-full bg-[#B9CFAE]" />
+        <span className="ml-2 truncate rounded-md bg-white px-2 py-0.5 font-mono text-[10px] text-carbon-light">{url.replace(/^https?:\/\//, "")}</span>
+      </div>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt={alt} className={`block h-auto ${imgClassName}`} />
+    </figure>
+  );
+}
 
 const diaCorto = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("es-CO", { day: "numeric", month: "short" });
 const TOTAL = 5;
@@ -36,6 +65,25 @@ export default function InformeMentoria({ d, volver }: { d: DatosMentoria; volve
     <Presentacion marca={d.marca} volver={volver}>
       {/* 1. Instrumento */}
       <Diapositiva i={0} titulo="Instrumento de validación" marca={d.marca} total={TOTAL}>
+        {d.capturas?.portada ? (
+          <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] lg:gap-8">
+            <div className="flex flex-col gap-4">
+              <Pantallazo src={d.capturas.portada} alt="Portada del formulario" url={d.enlace} />
+              <div className="rounded-2xl border border-beige-dark bg-white p-4">
+                <p className="text-xs text-carbon-light">Enlace para responder</p>
+                <p className="mt-1 break-all font-mono text-sm text-sage-dark">{d.enlace}</p>
+                <p className="mt-1.5 text-xs text-carbon-light">Formulario en línea, adaptado a celular · autorización de datos según la Ley 1581 de 2012</p>
+              </div>
+            </div>
+            <div className="flex flex-col gap-4">
+              {d.capturas.datos && <Pantallazo src={d.capturas.datos} alt="Paso de datos de contacto del formulario" url={d.enlace} />}
+              <div className="rounded-2xl bg-carbon p-4 text-beige-light">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-light">Propuesta de valor evaluada</p>
+                <p className="mt-2 text-xs leading-relaxed text-beige-dark/90">{d.propuesta}</p>
+              </div>
+            </div>
+          </div>
+        ) : (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-10">
           {/* Réplica del encabezado del formulario */}
           <div className="overflow-hidden rounded-2xl border border-beige-dark bg-white shadow-xl shadow-carbon/5">
@@ -72,11 +120,26 @@ export default function InformeMentoria({ d, volver }: { d: DatosMentoria; volve
             </div>
           </div>
         </div>
+        )}
       </Diapositiva>
 
       {/* 2. Preguntas */}
       <Diapositiva i={1} titulo="Cinco preguntas abiertas" marca={d.marca} total={TOTAL}>
         {d.indicacion && <p className="-mt-3 mb-6 text-carbon-light lg:text-lg">{d.indicacion}</p>}
+        {d.capturas?.preguntas?.length ? (
+          <div className="flex flex-col items-center gap-5 lg:flex-row lg:items-start lg:justify-center">
+            {d.capturas.preguntas.map((src, k) => (
+              <Pantallazo
+                key={src}
+                src={src}
+                alt={`Preguntas del formulario, parte ${k + 1}`}
+                url={d.enlace}
+                className="w-full lg:w-auto"
+                imgClassName="w-full lg:w-[min(30vw,430px)]"
+              />
+            ))}
+          </div>
+        ) : (
         <ol className="grid gap-4 lg:grid-cols-2">
           {d.preguntas.map((p, i) => (
             <li key={i} className={`flex gap-4 rounded-2xl border border-beige-dark bg-white p-5 lg:p-6 ${i === 4 ? "lg:col-span-2" : ""}`}>
@@ -88,6 +151,7 @@ export default function InformeMentoria({ d, volver }: { d: DatosMentoria; volve
             </li>
           ))}
         </ol>
+        )}
       </Diapositiva>
 
       {/* 3. Participación */}
