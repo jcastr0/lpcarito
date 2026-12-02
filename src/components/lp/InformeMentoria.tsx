@@ -263,7 +263,17 @@ export default function InformeMentoria({ d, volver }: { d: DatosMentoria; volve
       <Diapositiva i={4} titulo="Validación y proclamación de la propuesta de valor" marca={d.marca} total={TOTAL} oscuro>
         {d.propuestaFinal ? (
           <div className="grid gap-8 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <p className="font-heading text-2xl leading-snug text-white lg:text-[2.1rem] lg:leading-tight">{d.propuestaFinal}</p>
+            <p
+              className={`font-heading leading-snug text-white ${
+                d.propuestaFinal.length > 420
+                  ? "text-xl lg:text-[1.55rem] lg:leading-snug"
+                  : d.propuestaFinal.length > 300
+                    ? "text-2xl lg:text-[1.8rem] lg:leading-snug"
+                    : "text-2xl lg:text-[2.1rem] lg:leading-tight"
+              }`}
+            >
+              {d.propuestaFinal}
+            </p>
             {d.aportesFinal && (
               <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
                 <p className="text-xs font-semibold uppercase tracking-[0.18em] text-gold-light">Aportes que motivaron los ajustes</p>
