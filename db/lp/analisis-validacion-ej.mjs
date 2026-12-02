@@ -6,7 +6,7 @@ export const analisisValidacionEj = {
     n: 25,
     de: 26,
     texto:
-      "personas consideran que la propuesta está alineada con su experiencia. Lo más valorado es el acompañamiento cercano (17 de 26) y lo más pedido es seguimiento después de la formación, herramientas digitales y oportunidades para darse a conocer.",
+      "personas dicen que la propuesta sí está alineada con su experiencia; la otra también lo cree, pero con una reserva. Las 26 completaron todo el formulario. Lo más valorado es el acompañamiento cercano (17 de 26) y lo más pedido es seguimiento después de la formación, herramientas digitales y oportunidades para darse a conocer.",
   },
   notaPerfil:
     "Dos de cada tres respuestas vienen de emprendedoras, aunque la propuesta habla solo de organizaciones públicas, privadas y gremiales. Ninguna persona respondió como representante de una organización pública.",
