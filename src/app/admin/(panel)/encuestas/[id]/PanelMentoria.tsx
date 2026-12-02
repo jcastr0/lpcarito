@@ -137,6 +137,11 @@ export default function PanelMentoria({ encuesta, preguntas, filas, destacados, 
           <Link href={`/admin/informe/${id}`} className="btn-primario !min-h-10 text-sm">
             ▶ Ver / presentar
           </Link>
+          {encuesta.contenido.analisis && (
+            <Link href={`/admin/analisis/${id}`} className="btn-secundario !min-h-10 text-sm">
+              Ver análisis
+            </Link>
+          )}
           {encuesta.informe_publico && encuesta.informe_token ? (
             <>
               <Copiar texto={`${base}/i/${encuesta.informe_token}`} etiqueta="Copiar enlace privado" className="btn-secundario !min-h-10 text-sm" />

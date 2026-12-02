@@ -80,8 +80,8 @@ export type ContenidoEncuesta = {
   secciones: Seccion[];
   whatsapp?: string;
   criterios?: Criterio[];
-  /** Tabulación de respuestas abiertas: temas recurrentes con número de personas (se muestra en el informe). */
-  analisis?: { temas: { tema: string; n: number }[] };
+  /** Análisis de respuestas abiertas (tabulación). `temas` alimenta la diapositiva 4; el resto, la página de análisis. */
+  analisis?: Analisis;
 };
 
 export type EstadoEncuesta = "borrador" | "abierta" | "cerrada";
@@ -115,4 +115,20 @@ export type Responsable = {
   domicilio?: string;
   /** Fecha de entrada en vigencia de la política (AAAA-MM-DD). */
   vigencia: string;
+};
+
+/** Fila de una tabulación: un tema, cuántas personas lo mencionan y en qué respuestas (orden de llegada). */
+export type FilaAnalisis = { tema: string; n: number; ids: number[]; tipo?: "pend" | "nada"; nota?: string };
+
+export type Analisis = {
+  /** Fecha del análisis (AAAA-MM-DD). */
+  fecha?: string;
+  resumen?: { n: number; de: number; texto: string };
+  notaPerfil?: string;
+  temas: { tema: string; n: number }[];
+  porPregunta?: { titulo: string; encabezado: string; nota?: string; filas: FilaAnalisis[] }[];
+  recurrentes?: { tema: string; n: number; ids: number[]; tipo: "valoran" | "piden" }[];
+  sugerencias?: { texto: string; ids: string }[];
+  decisiones?: { conservar: { a: string; e: string }[]; ajustar: { a: string; e: string }[]; incorporar: { a: string; e: string }[] };
+  preguntasGuia?: string[];
 };
